@@ -3,3 +3,17 @@ dist
 .env
 .env.*
 !.env.example
+
+# next.js
+/.next/
+/out/
+
+# testing / coverage
+/coverage
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
