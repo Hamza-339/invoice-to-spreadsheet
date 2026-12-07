@@ -9,11 +9,16 @@ import type {
 
 const MONEY_PATTERN = /^-?\d+(\.\d{2})?$/;
 
+// Reconciliation checks tolerate this many cents of difference before flagging, to absorb
+// benign per-line rounding noise rather than flagging every sub-cent discrepancy.
+const RECONCILIATION_TOLERANCE_CENTS = 1;
+
 const FLAG_MESSAGES: Record<FlagReason, string> = {
   required_field_missing: "required field missing",
   model_uncertain: "model uncertain",
   parse_failure: "failed to parse",
   reconciliation_mismatch: "reconciliation mismatch",
+  negative_total: "negative total",
 };
 
 function pushFlag(flags: Flag[], field: string, reason: FlagReason): void {
@@ -97,7 +102,11 @@ export function reconcileAndFlag(fields: RawFields): ReconciliationResult {
   const total = parseMoneyField("total", fields.total, flags, null);
   const declaredTotal = total.blocked ? null : total.value;
 
-  if (computedSubtotal !== null && declaredSubtotal !== null && computedSubtotal !== declaredSubtotal) {
+  if (
+    computedSubtotal !== null &&
+    declaredSubtotal !== null &&
+    Math.abs(computedSubtotal - declaredSubtotal) > RECONCILIATION_TOLERANCE_CENTS
+  ) {
     pushFlag(flags, "subtotal", "reconciliation_mismatch");
   }
 
@@ -109,8 +118,16 @@ export function reconcileAndFlag(fields: RawFields): ReconciliationResult {
     ? baseSubtotal - discount.value! + shipping.value! + tax.value!
     : null;
 
-  if (expectedTotal !== null && declaredTotal !== null && expectedTotal !== declaredTotal) {
+  if (
+    expectedTotal !== null &&
+    declaredTotal !== null &&
+    Math.abs(expectedTotal - declaredTotal) > RECONCILIATION_TOLERANCE_CENTS
+  ) {
     pushFlag(flags, "total", "reconciliation_mismatch");
+  }
+
+  if (declaredTotal !== null && declaredTotal < 0) {
+    pushFlag(flags, "total", "negative_total");
   }
 
   return {

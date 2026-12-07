@@ -31,9 +31,19 @@ describe("reconcileAndFlag", () => {
     expect(result.totals).toEqual({ lineItemsSubtotal: 1550, total: 1850 });
   });
 
-  it("flags a reconciliation mismatch when the declared total is off by one cent", () => {
+  it("tolerates a declared total off by exactly one cent", () => {
     const fields = cleanFields();
     fields.total = textField("18.51");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+  });
+
+  it("flags a reconciliation mismatch when the declared total is off by two cents", () => {
+    const fields = cleanFields();
+    fields.total = textField("18.52");
 
     const result = reconcileAndFlag(fields);
 
@@ -41,6 +51,35 @@ describe("reconcileAndFlag", () => {
     expect(result.flags).toEqual([
       { field: "total", reason: "reconciliation_mismatch", message: "reconciliation mismatch" },
     ]);
+  });
+
+  it("tolerates a line-items-to-subtotal rounding difference within one cent", () => {
+    const fields = cleanFields();
+    fields.subtotal = textField("15.51");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+  });
+
+  it("sums 0.10 and 0.20 to exactly 30 cents with no floating-point error", () => {
+    const fields = cleanFields();
+    fields.lineItems = [
+      { description: textField("A"), amount: textField("0.10") },
+      { description: textField("B"), amount: textField("0.20") },
+    ];
+    fields.subtotal = textField("0.30");
+    fields.discount = textField(null);
+    fields.shipping = textField(null);
+    fields.tax = textField(null);
+    fields.total = textField("0.30");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+    expect(result.totals).toEqual({ lineItemsSubtotal: 30, total: 30 });
   });
 
   it("treats a missing tax field as zero without flagging it", () => {
@@ -53,6 +92,20 @@ describe("reconcileAndFlag", () => {
     expect(result.status).toBe("Ok");
     expect(result.flags).toEqual([]);
     expect(result.totals.total).toBe(1750);
+  });
+
+  it("treats missing discount and shipping fields as zero without flagging them", () => {
+    const fields = cleanFields();
+    fields.discount = textField(null);
+    fields.shipping = textField(null);
+    fields.subtotal = textField("15.50");
+    fields.total = textField("16.50");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+    expect(result.totals.total).toBe(1650);
   });
 
   it("flags a null required field", () => {
@@ -88,6 +141,19 @@ describe("reconcileAndFlag", () => {
     expect(result.status).toBe("Flagged");
     expect(result.flags).toEqual([
       { field: "subtotal", reason: "parse_failure", message: "failed to parse" },
+    ]);
+  });
+
+  it("flags a negative total with a clear reason", () => {
+    const fields = cleanFields();
+    fields.discount = textField("23.00");
+    fields.total = textField("-4.50");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Flagged");
+    expect(result.flags).toEqual([
+      { field: "total", reason: "negative_total", message: "negative total" },
     ]);
   });
 
