@@ -20,15 +20,15 @@ _Avoid_: Parsing, OCR
 A single structured data point produced by Extraction (e.g. vendor, date, line item amount, total).
 
 **Reconciliation Check**:
-A deterministic, code-based arithmetic validation run after Extraction: line items sum to the subtotal, and subtotal minus discount plus shipping plus tax equals the total. The model never performs this check; code does.
+A deterministic, code-based arithmetic validation run after Extraction: line items sum to the subtotal, and subtotal minus discount plus shipping plus tax equals the total. The model never performs this check; code does. Tolerates up to 1 cent of difference before flagging a mismatch, to absorb benign per-line rounding noise.
 _Avoid_: Validation (too generic), verification
 
 **Flag**:
-A marker on a Field indicating it needs human attention, carrying a Flag Reason. Triggered by a required Field being null, the model marking a Field uncertain, a value failing to parse, or a Reconciliation Check failing.
+A marker on a Field indicating it needs human attention, carrying a Flag Reason. Triggered by a required Field being null, the model marking a Field uncertain, a value failing to parse, a Reconciliation Check failing, or a total coming out negative.
 _Avoid_: Error, warning
 
 **Flag Reason**:
-The short, specific explanation shown alongside a Flag (e.g. "required field missing," "model uncertain," "failed to parse," "reconciliation mismatch").
+The short, specific explanation shown alongside a Flag (e.g. "required field missing," "model uncertain," "failed to parse," "reconciliation mismatch," "negative total").
 
 **Status**:
 The current state of a Document within a Batch: Processing, Ok, Flagged, or Failed.
