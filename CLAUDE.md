@@ -10,4 +10,4 @@ Single-context layout (root `GLOSSARY.md` + `docs/adr/`). See `docs/agents/domai
 
 ## Build setup
 
-The first build ticket must set up lint, typecheck, test, and build in CI. There is no guardrail yet — don't let code land before this exists.
+CI runs lint, typecheck, test, and build on every pull request via `.github/workflows/ci.yml`. Run the same checks locally with the matching npm scripts (`npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`). Never merge red.
