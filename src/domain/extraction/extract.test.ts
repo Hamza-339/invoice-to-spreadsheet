@@ -56,7 +56,11 @@ describe("extractDocument", () => {
 
     expect(outcome.status).toBe("Flagged");
     expect(outcome.flags).toEqual([
-      { field: "vendor", reason: "required_field_missing", message: "required field missing" },
+      {
+        field: "vendor",
+        reason: "required_field_missing",
+        message: "This field is required but was not provided.",
+      },
     ]);
     expect(outcome.fields).toEqual(fields);
   });

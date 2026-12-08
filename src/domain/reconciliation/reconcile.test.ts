@@ -49,7 +49,11 @@ describe("reconcileAndFlag", () => {
 
     expect(result.status).toBe("Flagged");
     expect(result.flags).toEqual([
-      { field: "total", reason: "reconciliation_mismatch", message: "reconciliation mismatch" },
+      {
+        field: "total",
+        reason: "total_mismatch",
+        message: "Total does not match subtotal plus tax.",
+      },
     ]);
   });
 
@@ -108,6 +112,72 @@ describe("reconcileAndFlag", () => {
     expect(result.totals.total).toBe(1650);
   });
 
+  it("flags only the subtotal when line items don't match the printed subtotal, checking the total against the printed subtotal", () => {
+    const fields = cleanFields();
+    fields.subtotal = textField("20.00");
+    fields.discount = textField(null);
+    fields.shipping = textField("2.00");
+    fields.tax = textField("1.00");
+    fields.total = textField("23.00");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Flagged");
+    expect(result.flags).toEqual([
+      {
+        field: "subtotal",
+        reason: "subtotal_mismatch",
+        message: "Line items do not add up to the printed subtotal.",
+      },
+    ]);
+    expect(result.totals.total).toBe(2300);
+  });
+
+  it("normalizes a discount returned as a negative number to a positive deduction", () => {
+    const fields = cleanFields();
+    fields.subtotal = textField("15.50");
+    fields.discount = textField("-3.00");
+    fields.shipping = textField("2.00");
+    fields.tax = textField("1.00");
+    fields.total = textField("15.50");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+    expect(result.totals.total).toBe(1550);
+  });
+
+  it("parses money values written with currency symbols", () => {
+    const fields = cleanFields();
+    fields.subtotal = textField("£15.50");
+    fields.shipping = textField("$2.00");
+    fields.tax = textField("Rs 1.00");
+    fields.total = textField("€18.50");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+    expect(result.totals).toEqual({ lineItemsSubtotal: 1550, total: 1850 });
+  });
+
+  it("parses money values written with thousands separators", () => {
+    const fields = cleanFields();
+    fields.lineItems = [{ description: textField("Bulk item"), amount: textField("1,000.00") }];
+    fields.subtotal = textField("1,000.00");
+    fields.discount = textField(null);
+    fields.shipping = textField(null);
+    fields.tax = textField(null);
+    fields.total = textField("1,000.00");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+    expect(result.totals).toEqual({ lineItemsSubtotal: 100000, total: 100000 });
+  });
+
   it("flags a null required field", () => {
     const fields = cleanFields();
     fields.vendor = textField(null);
@@ -116,7 +186,11 @@ describe("reconcileAndFlag", () => {
 
     expect(result.status).toBe("Flagged");
     expect(result.flags).toEqual([
-      { field: "vendor", reason: "required_field_missing", message: "required field missing" },
+      {
+        field: "vendor",
+        reason: "required_field_missing",
+        message: "This field is required but was not provided.",
+      },
     ]);
   });
 
@@ -128,7 +202,11 @@ describe("reconcileAndFlag", () => {
 
     expect(result.status).toBe("Flagged");
     expect(result.flags).toEqual([
-      { field: "date", reason: "model_uncertain", message: "model uncertain" },
+      {
+        field: "date",
+        reason: "model_uncertain",
+        message: "The model wasn't confident about this value.",
+      },
     ]);
   });
 
@@ -140,7 +218,11 @@ describe("reconcileAndFlag", () => {
 
     expect(result.status).toBe("Flagged");
     expect(result.flags).toEqual([
-      { field: "subtotal", reason: "parse_failure", message: "failed to parse" },
+      {
+        field: "subtotal",
+        reason: "parse_failure",
+        message: "This value could not be read as a number.",
+      },
     ]);
   });
 
@@ -153,7 +235,7 @@ describe("reconcileAndFlag", () => {
 
     expect(result.status).toBe("Flagged");
     expect(result.flags).toEqual([
-      { field: "total", reason: "negative_total", message: "negative total" },
+      { field: "total", reason: "negative_total", message: "Total is negative." },
     ]);
   });
 
@@ -168,7 +250,7 @@ describe("reconcileAndFlag", () => {
       {
         field: "lineItems[0].description",
         reason: "required_field_missing",
-        message: "required field missing",
+        message: "This field is required but was not provided.",
       },
     ]);
   });

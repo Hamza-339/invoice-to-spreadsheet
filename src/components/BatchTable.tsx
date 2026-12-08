@@ -1,9 +1,31 @@
 import type { BatchDocument } from "../domain/batch/types";
+import type { Flag } from "../domain/reconciliation/types";
 import { StatusBadge } from "./StatusBadge";
 import styles from "./BatchTable.module.css";
 
 function orDash(value: string | null) {
   return value ?? <span className={styles.muted}>—</span>;
+}
+
+const LINE_ITEM_FIELD_PATTERN = /^lineItems\[(\d+)\]\.(\w+)$/;
+
+// Turns a raw field path like "lineItems[0].description" into a plain-English label
+// ("Line item 1 description") so users never see the field key the domain layer uses.
+function humanizeFieldName(field: string): string {
+  const lineItemMatch = field.match(LINE_ITEM_FIELD_PATTERN);
+  if (lineItemMatch) {
+    const [, index, property] = lineItemMatch;
+    return `Line item ${Number(index) + 1} ${property}`;
+  }
+  return field.charAt(0).toUpperCase() + field.slice(1);
+}
+
+function describeFlag(flag: Flag): string {
+  const fieldLabel = humanizeFieldName(flag.field);
+  if (flag.message.toLowerCase().startsWith(fieldLabel.toLowerCase())) {
+    return flag.message;
+  }
+  return `${fieldLabel}: ${flag.message}`;
 }
 
 export function BatchTable({ batch }: { batch: BatchDocument[] }) {
@@ -87,7 +109,7 @@ export function BatchTable({ batch }: { batch: BatchDocument[] }) {
                   <ul className={styles.flags}>
                     {doc.flags.map((flag, index) => (
                       <li key={index} className={styles.flag}>
-                        {flag.field}: {flag.message}
+                        {describeFlag(flag)}
                       </li>
                     ))}
                   </ul>
