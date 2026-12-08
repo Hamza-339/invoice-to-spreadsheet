@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { extractDocument } from "../../../domain/extraction/extract";
 import { createHaikuModelClient } from "../../../domain/extraction/haikuModelClient";
 import type { ModelClient } from "../../../domain/extraction/types";
+import { validateDocument } from "../../../domain/extraction/validateDocument";
 
 export function createExtractHandler(modelClient: ModelClient) {
   return async function POST(request: Request) {
@@ -17,6 +18,12 @@ export function createExtractHandler(modelClient: ModelClient) {
     const file = files[0];
 
     const data = await file.arrayBuffer();
+
+    const validation = await validateDocument({ mimeType: file.type, size: file.size, data });
+    if (!validation.ok) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
+    }
+
     const outcome = await extractDocument(modelClient, { data, mimeType: file.type });
 
     return NextResponse.json(outcome);
