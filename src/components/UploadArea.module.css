@@ -1,0 +1,97 @@
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1.5rem;
+  border: 2px dashed #c3c9d4;
+  border-radius: 12px;
+  background: #fafbfc;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dropzone:hover {
+  border-color: #1a56db;
+}
+
+.dragging {
+  border-color: #1a56db;
+  background: #eef3ff;
+}
+
+.title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.browseButton {
+  margin-top: 0.25rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid #1a56db;
+  border-radius: 8px;
+  background: #1a56db;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.browseButton:hover {
+  background: #15459f;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.sessionNote {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.rejections {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rejection {
+  font-size: 0.85rem;
+  color: #b91c1c;
+  background: #fde8e8;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .dropzone {
+    border-color: #3a4150;
+    background: #14171c;
+  }
+  .dragging {
+    border-color: #8ab4ff;
+    background: #16233f;
+  }
+  .hint,
+  .sessionNote {
+    color: #9aa3b2;
+  }
+  .rejection {
+    background: #3a1212;
+    color: #f28b8b;
+  }
+}
