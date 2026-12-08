@@ -1,0 +1,26 @@
+import { NextResponse } from "next/server";
+import { extractDocument } from "../../../domain/extraction/extract";
+import { createHaikuModelClient } from "../../../domain/extraction/haikuModelClient";
+import type { ModelClient } from "../../../domain/extraction/types";
+
+export function createExtractHandler(modelClient: ModelClient) {
+  return async function POST(request: Request) {
+    const formData = await request.formData();
+    const files = formData.getAll("file");
+
+    if (files.length !== 1 || !(files[0] instanceof File)) {
+      return NextResponse.json(
+        { error: 'Expected exactly one Document in the "file" field.' },
+        { status: 400 },
+      );
+    }
+    const file = files[0];
+
+    const data = await file.arrayBuffer();
+    const outcome = await extractDocument(modelClient, { data, mimeType: file.type });
+
+    return NextResponse.json(outcome);
+  };
+}
+
+export const POST = createExtractHandler(createHaikuModelClient());
