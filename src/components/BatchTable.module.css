@@ -1,0 +1,111 @@
+.wrapper {
+  overflow-x: auto;
+  border: 1px solid #e3e6eb;
+  border-radius: 12px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table th {
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  background: #f5f6f8;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #4b5563;
+  white-space: nowrap;
+  border-bottom: 1px solid #e3e6eb;
+}
+
+.table td {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid #edeff2;
+  vertical-align: top;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.documentName {
+  font-weight: 600;
+}
+
+.muted {
+  color: #9aa3b2;
+}
+
+.lineItems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.lineItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-weight: 600;
+}
+
+.totalsRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+
+.flags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.flag {
+  font-size: 0.8rem;
+  color: #9a5b00;
+}
+
+.empty {
+  padding: 2rem;
+  text-align: center;
+  color: #9aa3b2;
+}
+
+@media (prefers-color-scheme: dark) {
+  .wrapper {
+    border-color: #2b313c;
+  }
+  .table th {
+    background: #171a20;
+    color: #9aa3b2;
+    border-bottom-color: #2b313c;
+  }
+  .table td {
+    border-bottom-color: #22262e;
+  }
+  .muted,
+  .empty {
+    color: #6b7280;
+  }
+  .flag {
+    color: #f4b63f;
+  }
+}

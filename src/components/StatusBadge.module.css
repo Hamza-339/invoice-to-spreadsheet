@@ -1,0 +1,92 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.processing {
+  background: #e8f0fe;
+  color: #1a56db;
+}
+.processing .dot {
+  background: #1a56db;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.ok {
+  background: #e3f6e8;
+  color: #16793f;
+}
+.ok .dot {
+  background: #16793f;
+}
+
+.flagged {
+  background: #fff4e0;
+  color: #9a5b00;
+}
+.flagged .dot {
+  background: #d98c00;
+}
+
+.failed {
+  background: #fde8e8;
+  color: #b91c1c;
+}
+.failed .dot {
+  background: #dc2626;
+}
+
+@media (prefers-color-scheme: dark) {
+  .processing {
+    background: #122142;
+    color: #8ab4ff;
+  }
+  .processing .dot {
+    background: #8ab4ff;
+  }
+  .ok {
+    background: #102b1a;
+    color: #5fd38a;
+  }
+  .ok .dot {
+    background: #5fd38a;
+  }
+  .flagged {
+    background: #3a2a05;
+    color: #f4b63f;
+  }
+  .flagged .dot {
+    background: #f4b63f;
+  }
+  .failed {
+    background: #3a1212;
+    color: #f28b8b;
+  }
+  .failed .dot {
+    background: #f28b8b;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
