@@ -17,8 +17,23 @@
   color: #6b7280;
 }
 
+.flaggedCount {
+  display: inline-block;
+  margin-top: 0.6rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: #fff4e0;
+  color: #9a5b00;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
 @media (prefers-color-scheme: dark) {
   .header p {
     color: #9aa3b2;
+  }
+  .flaggedCount {
+    background: #3a2a05;
+    color: #f4b63f;
   }
 }

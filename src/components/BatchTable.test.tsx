@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { BatchTable } from "./BatchTable";
 import type { BatchDocument } from "../domain/batch/types";
 
@@ -25,6 +25,11 @@ function flaggedDocument(): BatchDocument {
     },
     flags: [
       {
+        field: "vendor",
+        reason: "model_uncertain",
+        message: "The model wasn't confident about this value.",
+      },
+      {
         field: "lineItems[0].description",
         reason: "required_field_missing",
         message: "This field is required but was not provided.",
@@ -34,15 +39,35 @@ function flaggedDocument(): BatchDocument {
   };
 }
 
+function failedDocument(): BatchDocument {
+  return {
+    id: "b",
+    name: "blurry.png",
+    status: "Failed",
+    fields: null,
+    flags: [],
+    error: "Could not read this Document (unreadable, wrong file type, or not an invoice).",
+  };
+}
+
+function noop() {}
+
 describe("BatchTable", () => {
   it("shows a placeholder when the Batch is empty", () => {
-    render(<BatchTable batch={[]} />);
+    render(<BatchTable batch={[]} onEditField={noop} onAcceptField={noop} onRetry={noop} />);
 
     expect(screen.getByText(/No Documents yet/i)).toBeTruthy();
   });
 
   it("renders a Flagged Document with a plain-English flag message instead of a raw field path", () => {
-    render(<BatchTable batch={[flaggedDocument()]} />);
+    render(
+      <BatchTable
+        batch={[flaggedDocument()]}
+        onEditField={noop}
+        onAcceptField={noop}
+        onRetry={noop}
+      />,
+    );
 
     expect(screen.getByText("invoice.png")).toBeTruthy();
     expect(screen.getByText("Flagged")).toBeTruthy();
@@ -50,5 +75,53 @@ describe("BatchTable", () => {
       screen.getByText("Line item 1 description: This field is required but was not provided."),
     ).toBeTruthy();
     expect(screen.queryByText(/lineItems\[0\]/)).toBeNull();
+  });
+
+  it("commits an edited Field value on blur", () => {
+    const onEditField = vi.fn();
+    render(
+      <BatchTable
+        batch={[flaggedDocument()]}
+        onEditField={onEditField}
+        onAcceptField={noop}
+        onRetry={noop}
+      />,
+    );
+
+    const vendorInput = screen.getByDisplayValue("Acme Corp");
+    fireEvent.change(vendorInput, { target: { value: "New Vendor" } });
+    fireEvent.blur(vendorInput);
+
+    expect(onEditField).toHaveBeenCalledWith("a", "vendor", "New Vendor");
+  });
+
+  it("offers Accept only for a model-uncertain Flag, and calls onAcceptField with its field path", () => {
+    const onAcceptField = vi.fn();
+    render(
+      <BatchTable
+        batch={[flaggedDocument()]}
+        onEditField={noop}
+        onAcceptField={onAcceptField}
+        onRetry={noop}
+      />,
+    );
+
+    const acceptButtons = screen.getAllByRole("button", { name: "Accept" });
+    expect(acceptButtons).toHaveLength(1);
+
+    fireEvent.click(acceptButtons[0]);
+
+    expect(onAcceptField).toHaveBeenCalledWith("a", "vendor");
+  });
+
+  it("calls onRetry when a Failed Document's Retry button is clicked", () => {
+    const onRetry = vi.fn();
+    render(
+      <BatchTable batch={[failedDocument()]} onEditField={noop} onAcceptField={noop} onRetry={onRetry} />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(onRetry).toHaveBeenCalledWith("b");
   });
 });
