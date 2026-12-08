@@ -2,7 +2,8 @@ export type FlagReason =
   | "required_field_missing"
   | "model_uncertain"
   | "parse_failure"
-  | "reconciliation_mismatch"
+  | "subtotal_mismatch"
+  | "total_mismatch"
   | "negative_total";
 
 export type Status = "Ok" | "Flagged" | "Failed";

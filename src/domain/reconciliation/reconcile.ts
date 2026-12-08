@@ -9,16 +9,22 @@ import type {
 
 const MONEY_PATTERN = /^-?\d+(\.\d{2})?$/;
 
+// Strips currency symbols (£, €, $, Rs) and thousands separators before a value is matched
+// against MONEY_PATTERN, so "Rs 1,234.56" and "$1,234.56" parse the same as "1234.56".
+const CURRENCY_SYMBOL_PATTERN = /Rs\.?|[£€$]/gi;
+const THOUSANDS_SEPARATOR_PATTERN = /,/g;
+
 // Reconciliation checks tolerate this many cents of difference before flagging, to absorb
 // benign per-line rounding noise rather than flagging every sub-cent discrepancy.
 const RECONCILIATION_TOLERANCE_CENTS = 1;
 
 const FLAG_MESSAGES: Record<FlagReason, string> = {
-  required_field_missing: "required field missing",
-  model_uncertain: "model uncertain",
-  parse_failure: "failed to parse",
-  reconciliation_mismatch: "reconciliation mismatch",
-  negative_total: "negative total",
+  required_field_missing: "This field is required but was not provided.",
+  model_uncertain: "The model wasn't confident about this value.",
+  parse_failure: "This value could not be read as a number.",
+  subtotal_mismatch: "Line items do not add up to the printed subtotal.",
+  total_mismatch: "Total does not match subtotal plus tax.",
+  negative_total: "Total is negative.",
 };
 
 function pushFlag(flags: Flag[], field: string, reason: FlagReason): void {
@@ -26,9 +32,15 @@ function pushFlag(flags: Flag[], field: string, reason: FlagReason): void {
 }
 
 function parseMoney(value: string): number | null {
-  if (!MONEY_PATTERN.test(value)) return null;
-  const negative = value.startsWith("-");
-  const unsigned = negative ? value.slice(1) : value;
+  const normalized = value
+    .trim()
+    .replace(CURRENCY_SYMBOL_PATTERN, "")
+    .replace(THOUSANDS_SEPARATOR_PATTERN, "")
+    .trim();
+
+  if (!MONEY_PATTERN.test(normalized)) return null;
+  const negative = normalized.startsWith("-");
+  const unsigned = negative ? normalized.slice(1) : normalized;
   const [whole, fraction = "00"] = unsigned.split(".");
   const cents = Number(whole) * 100 + Number(fraction);
   return negative ? -cents : cents;
@@ -97,6 +109,9 @@ export function reconcileAndFlag(fields: RawFields): ReconciliationResult {
   const subtotal = parseMoneyField("subtotal", fields.subtotal, flags, null);
   const declaredSubtotal = subtotal.blocked ? null : subtotal.value;
   const discount = parseMoneyField("discount", fields.discount, flags, 0);
+  // The model sometimes reports a discount as a negative number (the reduction already
+  // signed); normalize to a positive deduction so it isn't subtracted twice.
+  const discountValue = discount.value === null ? null : Math.abs(discount.value);
   const shipping = parseMoneyField("shipping", fields.shipping, flags, 0);
   const tax = parseMoneyField("tax", fields.tax, flags, 0);
   const total = parseMoneyField("total", fields.total, flags, null);
@@ -107,15 +122,17 @@ export function reconcileAndFlag(fields: RawFields): ReconciliationResult {
     declaredSubtotal !== null &&
     Math.abs(computedSubtotal - declaredSubtotal) > RECONCILIATION_TOLERANCE_CENTS
   ) {
-    pushFlag(flags, "subtotal", "reconciliation_mismatch");
+    pushFlag(flags, "subtotal", "subtotal_mismatch");
   }
 
-  const baseSubtotal = computedSubtotal ?? declaredSubtotal;
+  // The total check always reconciles against the printed subtotal, not the line items sum,
+  // so a line-items/subtotal mismatch is only ever flagged once (on the subtotal).
+  const baseSubtotal = declaredSubtotal ?? computedSubtotal;
   const canComputeExpectedTotal =
     baseSubtotal !== null && !discount.blocked && !shipping.blocked && !tax.blocked;
 
   const expectedTotal = canComputeExpectedTotal
-    ? baseSubtotal - discount.value! + shipping.value! + tax.value!
+    ? baseSubtotal - discountValue! + shipping.value! + tax.value!
     : null;
 
   if (
@@ -123,7 +140,7 @@ export function reconcileAndFlag(fields: RawFields): ReconciliationResult {
     declaredTotal !== null &&
     Math.abs(expectedTotal - declaredTotal) > RECONCILIATION_TOLERANCE_CENTS
   ) {
-    pushFlag(flags, "total", "reconciliation_mismatch");
+    pushFlag(flags, "total", "total_mismatch");
   }
 
   if (declaredTotal !== null && declaredTotal < 0) {

@@ -28,7 +28,7 @@ A marker on a Field indicating it needs human attention, carrying a Flag Reason.
 _Avoid_: Error, warning
 
 **Flag Reason**:
-The short, specific explanation shown alongside a Flag (e.g. "required field missing," "model uncertain," "failed to parse," "reconciliation mismatch," "negative total").
+The plain-English explanation shown alongside a Flag (e.g. "This field is required but was not provided.", "The model wasn't confident about this value.", "This value could not be read as a number.", "Line items do not add up to the printed subtotal.", "Total does not match subtotal plus tax.", "Total is negative."). Always a complete sentence, never a raw field path.
 
 **Status**:
 The current state of a Document within a Batch: Processing, Ok, Flagged, or Failed.
