@@ -86,4 +86,45 @@ describe("POST /api/extract", () => {
     expect(response.status).toBe(200);
     expect(body).toEqual({ fields: null, flags: [], status: "Failed" });
   });
+
+  it("rejects an unsupported file type with a 400, without calling the model", async () => {
+    let modelCalled = false;
+    const modelClient: ModelClient = {
+      extractFields: async () => {
+        modelCalled = true;
+        return cleanFields();
+      },
+    };
+    const POST = createExtractHandler(modelClient);
+    const file = new Blob(["plain text"], { type: "text/plain" });
+
+    const response = await POST(postWithFile(file));
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body).toEqual({
+      error: "Unsupported file type. Only PDF, JPG, and PNG are supported.",
+    });
+    expect(modelCalled).toBe(false);
+  });
+
+  it("rejects a file over the size limit with a 400, without calling the model", async () => {
+    let modelCalled = false;
+    const modelClient: ModelClient = {
+      extractFields: async () => {
+        modelCalled = true;
+        return cleanFields();
+      },
+    };
+    const POST = createExtractHandler(modelClient);
+    const oversized = new Uint8Array(4 * 1024 * 1024 + 1);
+    const file = new Blob([oversized], { type: "image/png" });
+
+    const response = await POST(postWithFile(file));
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body).toEqual({ error: "File exceeds the 4 MB size limit." });
+    expect(modelCalled).toBe(false);
+  });
 });
