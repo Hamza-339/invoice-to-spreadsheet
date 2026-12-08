@@ -89,6 +89,54 @@
   color: #9aa3b2;
 }
 
+.editableField {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.fieldInput {
+  min-width: 0;
+  width: 8rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+
+.fieldInput:hover,
+.fieldInput:focus {
+  border-color: #c3c9d4;
+  background: #fafbfc;
+  outline: none;
+}
+
+.fieldInputFlagged {
+  border-color: #d98c00;
+  background: #fff8ec;
+}
+
+.acceptButton,
+.retryButton {
+  flex-shrink: 0;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #c3c9d4;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #1a56db;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.acceptButton:hover,
+.retryButton:hover {
+  background: #eef3ff;
+}
+
 @media (prefers-color-scheme: dark) {
   .wrapper {
     border-color: #2b313c;
@@ -107,5 +155,24 @@
   }
   .flag {
     color: #f4b63f;
+  }
+  .fieldInput:hover,
+  .fieldInput:focus {
+    border-color: #3a4150;
+    background: #171a20;
+  }
+  .fieldInputFlagged {
+    border-color: #f4b63f;
+    background: #221a08;
+  }
+  .acceptButton,
+  .retryButton {
+    border-color: #3a4150;
+    background: #171a20;
+    color: #8ab4ff;
+  }
+  .acceptButton:hover,
+  .retryButton:hover {
+    background: #16233f;
   }
 }

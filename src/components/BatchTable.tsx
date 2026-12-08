@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { isAcceptable } from "../domain/batch/batchStore";
 import type { BatchDocument } from "../domain/batch/types";
 import type { Flag } from "../domain/reconciliation/types";
 import { StatusBadge } from "./StatusBadge";
@@ -28,7 +30,49 @@ function describeFlag(flag: Flag): string {
   return `${fieldLabel}: ${flag.message}`;
 }
 
-export function BatchTable({ batch }: { batch: BatchDocument[] }) {
+interface EditableFieldProps {
+  value: string | null;
+  highlighted: boolean;
+  // Accept only resolves a model-uncertain Flag (see isAcceptable) - the button is shown
+  // only when that's true, so it's never offered as a dead end for a Flag it can't clear.
+  canAccept: boolean;
+  onCommit: (value: string) => void;
+  onAccept: () => void;
+}
+
+// Keyed on `value` by every call site below, so a value change committed elsewhere (Accept,
+// Retry, another edit re-reconciling this Field) remounts this component with a fresh draft
+// instead of needing an effect to resync local state with the prop.
+function EditableField({ value, highlighted, canAccept, onCommit, onAccept }: EditableFieldProps) {
+  const [draft, setDraft] = useState(value ?? "");
+
+  return (
+    <div className={styles.editableField}>
+      <input
+        className={`${styles.fieldInput} ${highlighted ? styles.fieldInputFlagged : ""}`}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={() => {
+          if (draft !== (value ?? "")) onCommit(draft);
+        }}
+      />
+      {canAccept && (
+        <button type="button" className={styles.acceptButton} onClick={onAccept}>
+          Accept
+        </button>
+      )}
+    </div>
+  );
+}
+
+export interface BatchTableProps {
+  batch: BatchDocument[];
+  onEditField: (documentId: string, fieldPath: string, value: string) => void;
+  onAcceptField: (documentId: string, fieldPath: string) => void;
+  onRetry: (documentId: string) => void;
+}
+
+export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: BatchTableProps) {
   if (batch.length === 0) {
     return (
       <div className={styles.wrapper}>
@@ -49,76 +93,133 @@ export function BatchTable({ batch }: { batch: BatchDocument[] }) {
             <th>Line Items</th>
             <th>Totals</th>
             <th>Flags</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          {batch.map((doc) => (
-            <tr key={doc.id}>
-              <td className={styles.documentName}>{doc.name}</td>
-              <td>
-                <StatusBadge status={doc.status} />
-              </td>
-              <td>{orDash(doc.fields?.vendor.value ?? null)}</td>
-              <td>{orDash(doc.fields?.date.value ?? null)}</td>
-              <td>
-                {doc.fields && doc.fields.lineItems.length > 0 ? (
-                  <ul className={styles.lineItems}>
-                    {doc.fields.lineItems.map((item, index) => (
-                      <li key={index} className={styles.lineItem}>
-                        <span>{orDash(item.description.value)}</span>
-                        <span>{orDash(item.amount.value)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span className={styles.muted}>—</span>
-                )}
-              </td>
-              <td>
-                {doc.fields ? (
-                  <div className={styles.totals}>
-                    <span className={styles.totalsRow}>
-                      <span>Subtotal</span>
-                      <span>{orDash(doc.fields.subtotal.value)}</span>
-                    </span>
-                    <span className={styles.totalsRow}>
-                      <span>Discount</span>
-                      <span>{orDash(doc.fields.discount.value)}</span>
-                    </span>
-                    <span className={styles.totalsRow}>
-                      <span>Shipping</span>
-                      <span>{orDash(doc.fields.shipping.value)}</span>
-                    </span>
-                    <span className={styles.totalsRow}>
-                      <span>Tax</span>
-                      <span>{orDash(doc.fields.tax.value)}</span>
-                    </span>
-                    <span className={styles.totalsRow}>
-                      <span>Total</span>
-                      <span>{orDash(doc.fields.total.value)}</span>
-                    </span>
-                  </div>
-                ) : (
-                  <span className={styles.muted}>—</span>
-                )}
-              </td>
-              <td>
-                {doc.status === "Failed" && doc.error ? (
-                  <span className={styles.flag}>{doc.error}</span>
-                ) : doc.flags.length > 0 ? (
-                  <ul className={styles.flags}>
-                    {doc.flags.map((flag, index) => (
-                      <li key={index} className={styles.flag}>
-                        {describeFlag(flag)}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span className={styles.muted}>—</span>
-                )}
-              </td>
-            </tr>
-          ))}
+          {batch.map((doc) => {
+            const flagsFor = (fieldPath: string) => doc.flags.filter((flag) => flag.field === fieldPath);
+            const isFlagged = (fieldPath: string) => flagsFor(fieldPath).length > 0;
+            const canAccept = (fieldPath: string) => flagsFor(fieldPath).some(isAcceptable);
+
+            return (
+              <tr key={doc.id}>
+                <td className={styles.documentName}>{doc.name}</td>
+                <td>
+                  <StatusBadge status={doc.status} />
+                </td>
+                <td>
+                  {doc.fields ? (
+                    <EditableField
+                      key={`vendor-${doc.fields.vendor.value}`}
+                      value={doc.fields.vendor.value}
+                      highlighted={isFlagged("vendor")}
+                      canAccept={canAccept("vendor")}
+                      onCommit={(value) => onEditField(doc.id, "vendor", value)}
+                      onAccept={() => onAcceptField(doc.id, "vendor")}
+                    />
+                  ) : (
+                    orDash(null)
+                  )}
+                </td>
+                <td>
+                  {doc.fields ? (
+                    <EditableField
+                      key={`date-${doc.fields.date.value}`}
+                      value={doc.fields.date.value}
+                      highlighted={isFlagged("date")}
+                      canAccept={canAccept("date")}
+                      onCommit={(value) => onEditField(doc.id, "date", value)}
+                      onAccept={() => onAcceptField(doc.id, "date")}
+                    />
+                  ) : (
+                    orDash(null)
+                  )}
+                </td>
+                <td>
+                  {doc.fields && doc.fields.lineItems.length > 0 ? (
+                    <ul className={styles.lineItems}>
+                      {doc.fields.lineItems.map((item, index) => {
+                        const descriptionPath = `lineItems[${index}].description`;
+                        const amountPath = `lineItems[${index}].amount`;
+                        return (
+                          <li key={index} className={styles.lineItem}>
+                            <EditableField
+                              key={`description-${item.description.value}`}
+                              value={item.description.value}
+                              highlighted={isFlagged(descriptionPath)}
+                              canAccept={canAccept(descriptionPath)}
+                              onCommit={(value) => onEditField(doc.id, descriptionPath, value)}
+                              onAccept={() => onAcceptField(doc.id, descriptionPath)}
+                            />
+                            <EditableField
+                              key={`amount-${item.amount.value}`}
+                              value={item.amount.value}
+                              highlighted={isFlagged(amountPath)}
+                              canAccept={canAccept(amountPath)}
+                              onCommit={(value) => onEditField(doc.id, amountPath, value)}
+                              onAccept={() => onAcceptField(doc.id, amountPath)}
+                            />
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <span className={styles.muted}>—</span>
+                  )}
+                </td>
+                <td>
+                  {doc.fields ? (
+                    <div className={styles.totals}>
+                      {(["subtotal", "discount", "shipping", "tax", "total"] as const).map((fieldPath) => (
+                        <span key={fieldPath} className={styles.totalsRow}>
+                          <span>{humanizeFieldName(fieldPath)}</span>
+                          <EditableField
+                            key={`${fieldPath}-${doc.fields![fieldPath].value}`}
+                            value={doc.fields![fieldPath].value}
+                            highlighted={isFlagged(fieldPath)}
+                            canAccept={canAccept(fieldPath)}
+                            onCommit={(value) => onEditField(doc.id, fieldPath, value)}
+                            onAccept={() => onAcceptField(doc.id, fieldPath)}
+                          />
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className={styles.muted}>—</span>
+                  )}
+                </td>
+                <td>
+                  {doc.status === "Failed" && doc.error ? (
+                    <span className={styles.flag}>{doc.error}</span>
+                  ) : doc.flags.length > 0 ? (
+                    <ul className={styles.flags}>
+                      {doc.flags.map((flag, index) => (
+                        <li key={index} className={styles.flag}>
+                          {describeFlag(flag)}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <span className={styles.muted}>—</span>
+                  )}
+                </td>
+                <td>
+                  {doc.status === "Failed" ? (
+                    <button
+                      type="button"
+                      className={styles.retryButton}
+                      onClick={() => onRetry(doc.id)}
+                    >
+                      Retry
+                    </button>
+                  ) : (
+                    <span className={styles.muted}>—</span>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
