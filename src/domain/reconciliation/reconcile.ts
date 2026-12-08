@@ -6,13 +6,7 @@ import type {
   RawTextField,
   ReconciliationResult,
 } from "./types";
-
-const MONEY_PATTERN = /^-?\d+(\.\d{2})?$/;
-
-// Strips currency symbols (£, €, $, Rs) and thousands separators before a value is matched
-// against MONEY_PATTERN, so "Rs 1,234.56" and "$1,234.56" parse the same as "1234.56".
-const CURRENCY_SYMBOL_PATTERN = /Rs\.?|[£€$]/gi;
-const THOUSANDS_SEPARATOR_PATTERN = /,/g;
+import { parseMoney } from "./parseMoney";
 
 // Reconciliation checks tolerate this many cents of difference before flagging, to absorb
 // benign per-line rounding noise rather than flagging every sub-cent discrepancy.
@@ -29,21 +23,6 @@ const FLAG_MESSAGES: Record<FlagReason, string> = {
 
 function pushFlag(flags: Flag[], field: string, reason: FlagReason): void {
   flags.push({ field, reason, message: FLAG_MESSAGES[reason] });
-}
-
-function parseMoney(value: string): number | null {
-  const normalized = value
-    .trim()
-    .replace(CURRENCY_SYMBOL_PATTERN, "")
-    .replace(THOUSANDS_SEPARATOR_PATTERN, "")
-    .trim();
-
-  if (!MONEY_PATTERN.test(normalized)) return null;
-  const negative = normalized.startsWith("-");
-  const unsigned = negative ? normalized.slice(1) : normalized;
-  const [whole, fraction = "00"] = unsigned.split(".");
-  const cents = Number(whole) * 100 + Number(fraction);
-  return negative ? -cents : cents;
 }
 
 function checkRequiredField(

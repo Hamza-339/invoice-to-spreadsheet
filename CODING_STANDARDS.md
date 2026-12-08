@@ -4,7 +4,7 @@ Read during review, not implementation. Judgement calls that no automated check 
 
 ## Money math
 
-Money fields are always integer minor units (e.g. cents), never floating point. This applies everywhere money is touched: the Reconciliation Check, totals, Export. Before conversion, strip currency symbols (`£`, `€`, `$`, `Rs`) and thousands separators, so differently-formatted invoices parse the same way. A model-reported discount is normalized to a positive deduction before use, since some invoices print it as a negative number. See `docs/adr/0003-deterministic-flags-and-money-math.md`.
+Money fields are always integer minor units (e.g. cents), never floating point. This applies everywhere money is touched: the Reconciliation Check, totals, Export. Every money string — line item amount or Document-level total alike — goes through the single shared `parseMoney` (`src/domain/reconciliation/parseMoney.ts`); never write a second, local parsing routine. It strips currency symbols (`£`, `€`, `$`, `Rs`) and detects the decimal separator rather than assuming one fixed format, so "1,300.00" (US/UK) and "1.300,00" (European) both parse correctly. A model-reported discount is normalized to a positive deduction before use, since some invoices print it as a negative number. See `docs/adr/0003-deterministic-flags-and-money-math.md`.
 
 ## Reconciliation uses the printed subtotal
 
