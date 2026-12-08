@@ -178,6 +178,38 @@ describe("reconcileAndFlag", () => {
     expect(result.totals).toEqual({ lineItemsSubtotal: 100000, total: 100000 });
   });
 
+  it("parses a line item amount with the Rs currency symbol and a thousands separator (regression)", () => {
+    const fields = cleanFields();
+    fields.lineItems = [{ description: textField("Cappuccino"), amount: textField("Rs 1,300.00") }];
+    fields.subtotal = textField("Rs 1,300.00");
+    fields.discount = textField(null);
+    fields.shipping = textField(null);
+    fields.tax = textField(null);
+    fields.total = textField("Rs 1,300.00");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+    expect(result.totals).toEqual({ lineItemsSubtotal: 130000, total: 130000 });
+  });
+
+  it("parses European-formatted money the same way for a line item amount and the total", () => {
+    const fields = cleanFields();
+    fields.lineItems = [{ description: textField("Espresso"), amount: textField("€1.234,56") }];
+    fields.subtotal = textField("€1.234,56");
+    fields.discount = textField(null);
+    fields.shipping = textField(null);
+    fields.tax = textField(null);
+    fields.total = textField("€1.234,56");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+    expect(result.totals).toEqual({ lineItemsSubtotal: 123456, total: 123456 });
+  });
+
   it("flags a null required field", () => {
     const fields = cleanFields();
     fields.vendor = textField(null);
