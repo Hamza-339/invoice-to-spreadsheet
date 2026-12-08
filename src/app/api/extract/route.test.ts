@@ -87,6 +87,24 @@ describe("POST /api/extract", () => {
     expect(body).toEqual({ fields: null, flags: [], status: "Failed" });
   });
 
+  it("returns a 502 with a JSON error when the model call itself fails", async () => {
+    const modelClient: ModelClient = {
+      extractFields: async () => {
+        throw new Error("Anthropic API rejected the request");
+      },
+    };
+    const POST = createExtractHandler(modelClient);
+    const file = new Blob(["fake-image-bytes"], { type: "image/png" });
+
+    const response = await POST(postWithFile(file));
+    const body = await response.json();
+
+    expect(response.status).toBe(502);
+    expect(body).toEqual({
+      error: "The extraction service is temporarily unavailable. Please try again.",
+    });
+  });
+
   it("rejects an unsupported file type with a 400, without calling the model", async () => {
     let modelCalled = false;
     const modelClient: ModelClient = {
