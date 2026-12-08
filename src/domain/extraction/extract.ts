@@ -8,11 +8,26 @@ export interface ExtractionOutcome {
   flags: Flag[];
 }
 
+// Distinguishes a ModelClient failure (an upstream dependency problem, worth reporting to the
+// user as "try again") from a bug in our own reconciliation code, which should surface as a
+// genuine unhandled error rather than being mislabeled as an upstream outage.
+export class ModelCallError extends Error {
+  constructor(cause: unknown) {
+    super("Model call failed");
+    this.cause = cause;
+  }
+}
+
 export async function extractDocument(
   modelClient: ModelClient,
   input: ExtractionInput,
 ): Promise<ExtractionOutcome> {
-  const rawFields = await modelClient.extractFields(input);
+  let rawFields: RawFields | null;
+  try {
+    rawFields = await modelClient.extractFields(input);
+  } catch (error) {
+    throw new ModelCallError(error);
+  }
 
   if (rawFields === null) {
     return { status: "Failed", fields: null, flags: [] };

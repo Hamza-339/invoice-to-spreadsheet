@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { extractDocument } from "../../../domain/extraction/extract";
+import { extractDocument, ModelCallError } from "../../../domain/extraction/extract";
 import { createHaikuModelClient } from "../../../domain/extraction/haikuModelClient";
 import type { ModelClient } from "../../../domain/extraction/types";
 import { validateDocument } from "../../../domain/extraction/validateDocument";
@@ -24,9 +24,18 @@ export function createExtractHandler(modelClient: ModelClient) {
       return NextResponse.json({ error: validation.error }, { status: 400 });
     }
 
-    const outcome = await extractDocument(modelClient, { data, mimeType: file.type });
+    try {
+      const outcome = await extractDocument(modelClient, { data, mimeType: file.type });
+      return NextResponse.json(outcome);
+    } catch (error) {
+      if (!(error instanceof ModelCallError)) throw error;
 
-    return NextResponse.json(outcome);
+      console.error("Extraction model call failed", error.cause);
+      return NextResponse.json(
+        { error: "The extraction service is temporarily unavailable. Please try again." },
+        { status: 502 },
+      );
+    }
   };
 }
 

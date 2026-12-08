@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractDocument } from "./extract";
+import { extractDocument, ModelCallError } from "./extract";
 import type { ModelClient } from "./types";
 import type { RawFields } from "../reconciliation/types";
 
@@ -63,5 +63,24 @@ describe("extractDocument", () => {
       },
     ]);
     expect(outcome.fields).toEqual(fields);
+  });
+
+  it("wraps a thrown model error in ModelCallError, preserving the original as its cause", async () => {
+    const originalError = new Error("Anthropic API rejected the request");
+    const modelClient: ModelClient = {
+      extractFields: async () => {
+        throw originalError;
+      },
+    };
+
+    await expect(extractDocument(modelClient, input)).rejects.toThrow(ModelCallError);
+
+    try {
+      await extractDocument(modelClient, input);
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(ModelCallError);
+      expect((error as ModelCallError).cause).toBe(originalError);
+    }
   });
 });
