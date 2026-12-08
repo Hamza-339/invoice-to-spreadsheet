@@ -1,0 +1,35 @@
+.exportButtons {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+
+.button {
+  padding: 0.5rem 1.1rem;
+  border: 1px solid #1a56db;
+  border-radius: 8px;
+  background: #1a56db;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: #15459f;
+}
+
+.button:disabled {
+  border-color: #c3c9d4;
+  background: #c3c9d4;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+@media (prefers-color-scheme: dark) {
+  .button:disabled {
+    border-color: #3a4150;
+    background: #3a4150;
+    color: #9aa3b2;
+  }
+}

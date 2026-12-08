@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import { buildExportRows } from "./buildExportRows";
+import type { BatchDocument } from "../batch/types";
+import type { RawFields } from "../reconciliation/types";
+
+function textField(value: string | null) {
+  return { value };
+}
+
+function cleanFields(): RawFields {
+  return {
+    vendor: textField("Acme Corp"),
+    date: textField("2026-01-15"),
+    lineItems: [
+      { description: textField("Widget"), amount: textField("10.00") },
+      { description: textField("Gadget"), amount: textField("5.50") },
+    ],
+    subtotal: textField("15.50"),
+    discount: textField(null),
+    shipping: textField("2.00"),
+    tax: textField("1.00"),
+    total: textField("18.50"),
+  };
+}
+
+function okDocument(overrides: Partial<BatchDocument> = {}): BatchDocument {
+  return {
+    id: "a",
+    name: "invoice.pdf",
+    status: "Ok",
+    fields: cleanFields(),
+    flags: [],
+    error: null,
+    ...overrides,
+  };
+}
+
+describe("buildExportRows", () => {
+  it("builds one Document row and one Line Item row per line item for an Ok Document", () => {
+    const result = buildExportRows([okDocument()]);
+
+    expect(result.documents).toEqual([
+      {
+        document: "invoice.pdf",
+        status: "Ok",
+        vendor: "Acme Corp",
+        date: "2026-01-15",
+        subtotal: "15.50",
+        discount: "",
+        shipping: "2.00",
+        tax: "1.00",
+        total: "18.50",
+        flags: "",
+      },
+    ]);
+    expect(result.lineItems).toEqual([
+      { document: "invoice.pdf", description: "Widget", amount: "10.00" },
+      { document: "invoice.pdf", description: "Gadget", amount: "5.50" },
+    ]);
+  });
+
+  it("excludes a Failed Document from the export", () => {
+    const failed: BatchDocument = {
+      id: "b",
+      name: "blurry.png",
+      status: "Failed",
+      fields: null,
+      flags: [],
+      error: "Could not read this Document (unreadable, wrong file type, or not an invoice).",
+    };
+
+    const result = buildExportRows([okDocument(), failed]);
+
+    expect(result.documents).toHaveLength(1);
+    expect(result.documents[0].document).toBe("invoice.pdf");
+  });
+
+  it("excludes a Processing Document from the export", () => {
+    const processing: BatchDocument = {
+      id: "c",
+      name: "uploading.png",
+      status: "Processing",
+      fields: null,
+      flags: [],
+      error: null,
+    };
+
+    const result = buildExportRows([okDocument(), processing]);
+
+    expect(result.documents).toHaveLength(1);
+    expect(result.lineItems.every((row) => row.document !== "uploading.png")).toBe(true);
+  });
+
+  it("joins Flag messages into a single column for a Flagged Document", () => {
+    const flagged = okDocument({
+      status: "Flagged",
+      flags: [
+        {
+          field: "total",
+          reason: "total_mismatch",
+          message: "Total does not match subtotal plus tax.",
+        },
+      ],
+    });
+
+    const result = buildExportRows([flagged]);
+
+    expect(result.documents[0].status).toBe("Flagged");
+    expect(result.documents[0].flags).toBe("Total does not match subtotal plus tax.");
+  });
+
+  it("joins multiple Flag messages with a space, one after another", () => {
+    const flagged = okDocument({
+      status: "Flagged",
+      flags: [
+        {
+          field: "vendor",
+          reason: "model_uncertain",
+          message: "The model wasn't confident about this value.",
+        },
+        { field: "total", reason: "negative_total", message: "Total is negative." },
+      ],
+    });
+
+    const result = buildExportRows([flagged]);
+
+    expect(result.documents[0].flags).toBe(
+      "The model wasn't confident about this value. Total is negative.",
+    );
+  });
+
+  it("re-parses money through the shared parser so currency symbols and separators export cleanly", () => {
+    const fields = cleanFields();
+    fields.subtotal = textField("Rs 1,300.00");
+    fields.total = textField("Rs 1,300.00");
+    fields.lineItems = [{ description: textField("Cappuccino"), amount: textField("Rs 1,300.00") }];
+
+    const result = buildExportRows([okDocument({ fields })]);
+
+    expect(result.documents[0].subtotal).toBe("1300.00");
+    expect(result.documents[0].total).toBe("1300.00");
+    expect(result.lineItems[0].amount).toBe("1300.00");
+  });
+});
