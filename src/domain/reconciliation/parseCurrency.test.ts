@@ -30,4 +30,9 @@ describe("parseCurrency", () => {
     expect(parseCurrency("US Dollars")).toBeNull();
     expect(parseCurrency("XYZ1")).toBeNull();
   });
+
+  it("returns null for undefined or null, never throwing - the model can omit the Field entirely", () => {
+    expect(parseCurrency(undefined)).toBeNull();
+    expect(parseCurrency(null)).toBeNull();
+  });
 });

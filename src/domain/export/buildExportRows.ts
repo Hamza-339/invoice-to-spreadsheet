@@ -89,8 +89,9 @@ function exportDiscount(value: string | null): number | null {
 // Reuses the one shared currency parser (same as reconciliation's currency check) so the
 // export never shows a raw symbol reconcile.ts has already normalized to an ISO code, and a
 // currency reconcile.ts has already flagged as unrecognized exports blank rather than raw.
-function exportCurrency(value: string | null): string {
-  if (value === null) return "";
+// Accepts undefined too - parseCurrency never throws on it - since a model response that
+// omits the Field's key entirely still needs to export as blank, not crash.
+function exportCurrency(value: string | null | undefined): string {
   return parseCurrency(value) ?? "";
 }
 
@@ -109,9 +110,9 @@ export function buildExportRows(batch: BatchDocument[]): ExportRows {
       document: doc.name,
       status: doc.status,
       vendor: doc.fields.vendor.value ?? "",
-      invoiceNumber: doc.fields.invoiceNumber.value ?? "",
+      invoiceNumber: doc.fields.invoiceNumber?.value ?? "",
       date: doc.fields.date.value ?? "",
-      currency: exportCurrency(doc.fields.currency.value),
+      currency: exportCurrency(doc.fields.currency?.value),
       subtotal: exportMoney(doc.fields.subtotal.value),
       discount: exportDiscount(doc.fields.discount.value),
       shipping: exportMoney(doc.fields.shipping.value),

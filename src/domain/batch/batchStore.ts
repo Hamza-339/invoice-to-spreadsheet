@@ -123,7 +123,7 @@ function getFieldValue(fields: RawFields, fieldPath: string): string | null {
     return fields.lineItems[slot.index]?.[slot.part].value ?? null;
   }
 
-  return fields[slot.name].value;
+  return fields[slot.name]?.value ?? null;
 }
 
 export function editField(
