@@ -15,7 +15,9 @@ function okDocument(): BatchDocument {
     status: "Ok",
     fields: {
       vendor: textField("Acme Corp"),
+      invoiceNumber: textField("INV-1001"),
       date: textField("2026-01-15"),
+      currency: textField("USD"),
       lineItems: [{ description: textField("Widget"), amount: textField("10.00") }],
       subtotal: textField("10.00"),
       discount: textField(null),

@@ -11,15 +11,17 @@ function orDash(value: string | null) {
 
 const LINE_ITEM_FIELD_PATTERN = /^lineItems\[(\d+)\]\.(\w+)$/;
 
-// Turns a raw field path like "lineItems[0].description" into a plain-English label
-// ("Line item 1 description") so users never see the field key the domain layer uses.
+// Turns a raw field path like "lineItems[0].description" or "invoiceNumber" into a
+// plain-English label ("Line item 1 description", "Invoice Number") so users never see the
+// camelCase field key the domain layer uses.
 function humanizeFieldName(field: string): string {
   const lineItemMatch = field.match(LINE_ITEM_FIELD_PATTERN);
   if (lineItemMatch) {
     const [, index, property] = lineItemMatch;
     return `Line item ${Number(index) + 1} ${property}`;
   }
-  return field.charAt(0).toUpperCase() + field.slice(1);
+  const spaced = field.replace(/([A-Z])/g, " $1");
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
 function describeFlag(flag: Flag): string {
@@ -89,7 +91,9 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
             <th>Document</th>
             <th>Status</th>
             <th>Vendor</th>
+            <th>Invoice Number</th>
             <th>Date</th>
+            <th>Currency</th>
             <th>Line Items</th>
             <th>Totals</th>
             <th>Flags</th>
@@ -125,12 +129,40 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
                 <td>
                   {doc.fields ? (
                     <EditableField
+                      key={`invoiceNumber-${doc.fields.invoiceNumber.value}`}
+                      value={doc.fields.invoiceNumber.value}
+                      highlighted={isFlagged("invoiceNumber")}
+                      canAccept={canAccept("invoiceNumber")}
+                      onCommit={(value) => onEditField(doc.id, "invoiceNumber", value)}
+                      onAccept={() => onAcceptField(doc.id, "invoiceNumber")}
+                    />
+                  ) : (
+                    orDash(null)
+                  )}
+                </td>
+                <td>
+                  {doc.fields ? (
+                    <EditableField
                       key={`date-${doc.fields.date.value}`}
                       value={doc.fields.date.value}
                       highlighted={isFlagged("date")}
                       canAccept={canAccept("date")}
                       onCommit={(value) => onEditField(doc.id, "date", value)}
                       onAccept={() => onAcceptField(doc.id, "date")}
+                    />
+                  ) : (
+                    orDash(null)
+                  )}
+                </td>
+                <td>
+                  {doc.fields ? (
+                    <EditableField
+                      key={`currency-${doc.fields.currency.value}`}
+                      value={doc.fields.currency.value}
+                      highlighted={isFlagged("currency")}
+                      canAccept={canAccept("currency")}
+                      onCommit={(value) => onEditField(doc.id, "currency", value)}
+                      onAccept={() => onAcceptField(doc.id, "currency")}
                     />
                   ) : (
                     orDash(null)

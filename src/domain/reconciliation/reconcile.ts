@@ -7,6 +7,7 @@ import type {
   ReconciliationResult,
 } from "./types";
 import { parseMoney } from "./parseMoney";
+import { parseCurrency } from "./parseCurrency";
 
 // Reconciliation checks tolerate this many cents of difference before flagging, to absorb
 // benign per-line rounding noise rather than flagging every sub-cent discrepancy.
@@ -19,6 +20,7 @@ const FLAG_MESSAGES: Record<FlagReason, string> = {
   subtotal_mismatch: "Line items do not add up to the printed subtotal.",
   total_mismatch: "Total does not match subtotal plus tax.",
   negative_total: "Total is negative.",
+  unrecognized_currency: "This currency could not be recognized.",
 };
 
 function pushFlag(flags: Flag[], field: string, reason: FlagReason): void {
@@ -37,6 +39,24 @@ function checkRequiredField(
 
   if (field.uncertain) {
     pushFlag(flags, fieldName, "model_uncertain");
+  }
+}
+
+// Required like vendor/date, but additionally normalized through parseCurrency - the same
+// parser buildExportRows.ts reuses - so a currency the model reports as a symbol or a
+// recognizable ISO code never gets flagged, and one neither parser recognizes always does.
+function checkCurrencyField(field: RawTextField<string>, flags: Flag[]): void {
+  if (field.value === null) {
+    pushFlag(flags, "currency", "required_field_missing");
+    return;
+  }
+
+  if (field.uncertain) {
+    pushFlag(flags, "currency", "model_uncertain");
+  }
+
+  if (parseCurrency(field.value) === null) {
+    pushFlag(flags, "currency", "unrecognized_currency");
   }
 }
 
@@ -74,7 +94,9 @@ export function reconcileAndFlag(fields: RawFields): ReconciliationResult {
   const flags: Flag[] = [];
 
   checkRequiredField("vendor", fields.vendor, flags);
+  checkRequiredField("invoiceNumber", fields.invoiceNumber, flags);
   checkRequiredField("date", fields.date, flags);
+  checkCurrencyField(fields.currency, flags);
 
   const lineItemAmounts = fields.lineItems.map((item, index) => {
     checkRequiredField(`lineItems[${index}].description`, item.description, flags);

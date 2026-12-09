@@ -1,4 +1,5 @@
 import { parseMoney } from "../reconciliation/parseMoney";
+import { parseCurrency } from "../reconciliation/parseCurrency";
 import type { BatchDocument } from "../batch/types";
 import type { Status } from "../reconciliation/types";
 
@@ -10,7 +11,9 @@ export interface DocumentExportRow {
   document: string;
   status: Status;
   vendor: string;
+  invoiceNumber: string;
   date: string;
+  currency: string;
   subtotal: number | null;
   discount: number | null;
   shipping: number | null;
@@ -44,7 +47,9 @@ export const DOCUMENT_COLUMNS: {
   { header: "Document", key: "document", width: 28 },
   { header: "Status", key: "status", width: 10 },
   { header: "Vendor", key: "vendor", width: 22 },
+  { header: "Invoice Number", key: "invoiceNumber", width: 18 },
   { header: "Date", key: "date", width: 12 },
+  { header: "Currency", key: "currency", width: 10 },
   { header: "Subtotal", key: "subtotal", money: true, width: 12 },
   { header: "Discount", key: "discount", money: true, width: 12 },
   { header: "Shipping", key: "shipping", money: true, width: 12 },
@@ -81,6 +86,14 @@ function exportDiscount(value: string | null): number | null {
   return cents === null ? null : Math.abs(cents);
 }
 
+// Reuses the one shared currency parser (same as reconciliation's currency check) so the
+// export never shows a raw symbol reconcile.ts has already normalized to an ISO code, and a
+// currency reconcile.ts has already flagged as unrecognized exports blank rather than raw.
+function exportCurrency(value: string | null): string {
+  if (value === null) return "";
+  return parseCurrency(value) ?? "";
+}
+
 export function buildExportRows(batch: BatchDocument[]): ExportRows {
   const documents: DocumentExportRow[] = [];
   const lineItems: LineItemExportRow[] = [];
@@ -96,7 +109,9 @@ export function buildExportRows(batch: BatchDocument[]): ExportRows {
       document: doc.name,
       status: doc.status,
       vendor: doc.fields.vendor.value ?? "",
+      invoiceNumber: doc.fields.invoiceNumber.value ?? "",
       date: doc.fields.date.value ?? "",
+      currency: exportCurrency(doc.fields.currency.value),
       subtotal: exportMoney(doc.fields.subtotal.value),
       discount: exportDiscount(doc.fields.discount.value),
       shipping: exportMoney(doc.fields.shipping.value),

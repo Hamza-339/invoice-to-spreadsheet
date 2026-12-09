@@ -15,7 +15,9 @@ function flaggedDocument(): BatchDocument {
     status: "Flagged",
     fields: {
       vendor: textField("Acme Corp"),
+      invoiceNumber: textField("INV-1001"),
       date: textField("2026-01-15"),
+      currency: textField("USD"),
       lineItems: [{ description: textField(null), amount: textField("10.00") }],
       subtotal: textField("10.00"),
       discount: textField(null),
@@ -75,6 +77,20 @@ describe("BatchTable", () => {
       screen.getByText("Line item 1 description: This field is required but was not provided."),
     ).toBeTruthy();
     expect(screen.queryByText(/lineItems\[0\]/)).toBeNull();
+  });
+
+  it("shows the Invoice Number and Currency Fields", () => {
+    render(
+      <BatchTable
+        batch={[flaggedDocument()]}
+        onEditField={noop}
+        onAcceptField={noop}
+        onRetry={noop}
+      />,
+    );
+
+    expect(screen.getByDisplayValue("INV-1001")).toBeTruthy();
+    expect(screen.getByDisplayValue("USD")).toBeTruthy();
   });
 
   it("commits an edited Field value on blur", () => {

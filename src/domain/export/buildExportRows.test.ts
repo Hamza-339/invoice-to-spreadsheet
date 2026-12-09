@@ -10,7 +10,9 @@ function textField(value: string | null) {
 function cleanFields(): RawFields {
   return {
     vendor: textField("Acme Corp"),
+    invoiceNumber: textField("INV-1001"),
     date: textField("2026-01-15"),
+    currency: textField("USD"),
     lineItems: [
       { description: textField("Widget"), amount: textField("10.00") },
       { description: textField("Gadget"), amount: textField("5.50") },
@@ -44,7 +46,9 @@ describe("buildExportRows", () => {
         document: "invoice.pdf",
         status: "Ok",
         vendor: "Acme Corp",
+        invoiceNumber: "INV-1001",
         date: "2026-01-15",
+        currency: "USD",
         subtotal: 1550,
         discount: null,
         shipping: 200,
@@ -149,5 +153,38 @@ describe("buildExportRows", () => {
     const result = buildExportRows([okDocument({ fields })]);
 
     expect(result.documents[0].discount).toBe(500);
+  });
+
+  it("exports a Currency symbol as its ISO code, the same as a Currency already reported as one", () => {
+    const symbolFields = cleanFields();
+    symbolFields.currency = textField("€");
+    const codeFields = cleanFields();
+    codeFields.currency = textField("eur");
+
+    const result = buildExportRows([
+      okDocument({ id: "a", fields: symbolFields }),
+      okDocument({ id: "b", fields: codeFields }),
+    ]);
+
+    expect(result.documents[0].currency).toBe("EUR");
+    expect(result.documents[1].currency).toBe("EUR");
+  });
+
+  it("exports an unrecognized Currency as blank rather than the raw value", () => {
+    const fields = cleanFields();
+    fields.currency = textField("Dollars");
+
+    const result = buildExportRows([okDocument({ fields })]);
+
+    expect(result.documents[0].currency).toBe("");
+  });
+
+  it("exports a missing Invoice Number as blank", () => {
+    const fields = cleanFields();
+    fields.invoiceNumber = textField(null);
+
+    const result = buildExportRows([okDocument({ fields })]);
+
+    expect(result.documents[0].invoiceNumber).toBe("");
   });
 });
