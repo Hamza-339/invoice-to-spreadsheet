@@ -141,4 +141,13 @@ describe("buildExportRows", () => {
     expect(result.documents[0].total).toBe(130000);
     expect(result.lineItems[0].amount).toBe(130000);
   });
+
+  it("exports a model-signed negative discount as a positive deduction", () => {
+    const fields = cleanFields();
+    fields.discount = textField("-5.00");
+
+    const result = buildExportRows([okDocument({ fields })]);
+
+    expect(result.documents[0].discount).toBe(500);
+  });
 });

@@ -33,23 +33,35 @@ export interface ExportRows {
 // Single source of truth for each sheet's column headers and order, shared by toCsv.ts and
 // toXlsxSheets.ts so the two serializers can never drift apart. `money: true` marks the
 // columns whose row value is cents, so each serializer knows which cells to convert.
-export const DOCUMENT_COLUMNS: { header: string; key: keyof DocumentExportRow; money?: true }[] = [
-  { header: "Document", key: "document" },
-  { header: "Status", key: "status" },
-  { header: "Vendor", key: "vendor" },
-  { header: "Date", key: "date" },
-  { header: "Subtotal", key: "subtotal", money: true },
-  { header: "Discount", key: "discount", money: true },
-  { header: "Shipping", key: "shipping", money: true },
-  { header: "Tax", key: "tax", money: true },
-  { header: "Total", key: "total", money: true },
-  { header: "Flags", key: "flags" },
+// `width` is a sensible XLSX column width (in characters) sized to its typical content -
+// CSV has no notion of column width, so it ignores this field.
+export const DOCUMENT_COLUMNS: {
+  header: string;
+  key: keyof DocumentExportRow;
+  money?: true;
+  width: number;
+}[] = [
+  { header: "Document", key: "document", width: 28 },
+  { header: "Status", key: "status", width: 10 },
+  { header: "Vendor", key: "vendor", width: 22 },
+  { header: "Date", key: "date", width: 12 },
+  { header: "Subtotal", key: "subtotal", money: true, width: 12 },
+  { header: "Discount", key: "discount", money: true, width: 12 },
+  { header: "Shipping", key: "shipping", money: true, width: 12 },
+  { header: "Tax", key: "tax", money: true, width: 10 },
+  { header: "Total", key: "total", money: true, width: 12 },
+  { header: "Flags", key: "flags", width: 40 },
 ];
 
-export const LINE_ITEM_COLUMNS: { header: string; key: keyof LineItemExportRow; money?: true }[] = [
-  { header: "Document", key: "document" },
-  { header: "Description", key: "description" },
-  { header: "Amount", key: "amount", money: true },
+export const LINE_ITEM_COLUMNS: {
+  header: string;
+  key: keyof LineItemExportRow;
+  money?: true;
+  width: number;
+}[] = [
+  { header: "Document", key: "document", width: 28 },
+  { header: "Description", key: "description", width: 30 },
+  { header: "Amount", key: "amount", money: true, width: 12 },
 ];
 
 // Re-parses a money string through the one shared parser (same as reconciliation) into
@@ -58,6 +70,15 @@ export const LINE_ITEM_COLUMNS: { header: string; key: keyof LineItemExportRow; 
 function exportMoney(value: string | null): number | null {
   if (value === null) return null;
   return parseMoney(value);
+}
+
+// The model sometimes prints discount as a negative number (the reduction already signed).
+// GLOSSARY.md defines reconciliation as "subtotal minus discount plus shipping plus tax
+// equals total", which only holds if discount is a positive magnitude - the same
+// normalization reconcile.ts already applies to its own arithmetic.
+function exportDiscount(value: string | null): number | null {
+  const cents = exportMoney(value);
+  return cents === null ? null : Math.abs(cents);
 }
 
 export function buildExportRows(batch: BatchDocument[]): ExportRows {
@@ -77,7 +98,7 @@ export function buildExportRows(batch: BatchDocument[]): ExportRows {
       vendor: doc.fields.vendor.value ?? "",
       date: doc.fields.date.value ?? "",
       subtotal: exportMoney(doc.fields.subtotal.value),
-      discount: exportMoney(doc.fields.discount.value),
+      discount: exportDiscount(doc.fields.discount.value),
       shipping: exportMoney(doc.fields.shipping.value),
       tax: exportMoney(doc.fields.tax.value),
       total: exportMoney(doc.fields.total.value),
