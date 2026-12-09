@@ -98,22 +98,138 @@ describe("normalizeRawFields", () => {
     ]);
   });
 
-  it("treats a malformed (non-object) Field as value: null, uncertain: false", () => {
+  // Regression: real Haiku responses have returned a header Field as a bare string (e.g.
+  // "vendor": "Northwind Office Supplies") instead of { value: "..." } - previously
+  // normalized away to null, discarding a value the model actually reported correctly.
+  it("accepts a bare string Field value as uncertain: false, not null", () => {
     const raw = cleanRaw();
-    raw.subtotal = "10.00"; // model sent a bare string instead of { value }
+    raw.subtotal = "10.00";
 
     const result = normalizeRawFields(raw);
 
-    expect(result.subtotal).toEqual({ value: null, uncertain: false });
+    expect(result.subtotal).toEqual({ value: "10.00", uncertain: false });
   });
 
-  it("treats a Field whose value is the wrong type as value: null", () => {
+  it("accepts a bare number Field value, stringified, as uncertain: false", () => {
     const raw = cleanRaw();
-    raw.total = { value: 10 }; // model sent a number instead of a string
+    raw.total = 199.7;
 
     const result = normalizeRawFields(raw);
 
-    expect(result.total).toEqual({ value: null });
+    expect(result.total).toEqual({ value: "199.7", uncertain: false });
+  });
+
+  it("accepts a numeric value inside a wrapped Field, stringified", () => {
+    const raw = cleanRaw();
+    raw.total = { value: 10 };
+
+    const result = normalizeRawFields(raw);
+
+    expect(result.total).toEqual({ value: "10" });
+  });
+
+  // Regression: real Haiku responses have also returned the literal text "null" (and
+  // similar sentinels) for an absent Field, whether bare or wrapped.
+  it.each(["null", "NULL", "none", "n/a", "N/A", ""])(
+    'treats the sentinel string "%s" as value: null',
+    (sentinel) => {
+      const bareRaw = cleanRaw();
+      bareRaw.discount = sentinel;
+      const wrappedRaw = cleanRaw();
+      wrappedRaw.discount = { value: sentinel };
+
+      expect(normalizeRawFields(bareRaw).discount).toEqual({ value: null, uncertain: false });
+      expect(normalizeRawFields(wrappedRaw).discount).toEqual({ value: null });
+    },
+  );
+
+  // Exact shape from the real Haiku bug report: every header Field returned as a bare
+  // string, with discount reported as the bare sentinel string "null".
+  it("normalizes a response where every Field is a bare string or number, matching the real Haiku shape", () => {
+    const raw = {
+      vendor: "Northwind Office Supplies",
+      invoiceNumber: "INV-2048",
+      date: "2026-02-01",
+      currency: "USD",
+      lineItems: [{ description: "Widget", amount: "10.00" }],
+      subtotal: "199.70",
+      discount: "null",
+      shipping: 5,
+      tax: 12.5,
+      total: 199.7,
+    };
+
+    const result = normalizeRawFields(raw);
+
+    expect(result).toEqual({
+      vendor: { value: "Northwind Office Supplies", uncertain: false },
+      invoiceNumber: { value: "INV-2048", uncertain: false },
+      date: { value: "2026-02-01", uncertain: false },
+      currency: { value: "USD", uncertain: false },
+      lineItems: [
+        {
+          description: { value: "Widget", uncertain: false },
+          amount: { value: "10.00", uncertain: false },
+        },
+      ],
+      subtotal: { value: "199.70", uncertain: false },
+      discount: { value: null, uncertain: false },
+      shipping: { value: "5", uncertain: false },
+      tax: { value: "12.5", uncertain: false },
+      total: { value: "199.7", uncertain: false },
+    });
+  });
+
+  // A realistic in-between shape: some Fields bare, others still wrapped as { value }.
+  it("normalizes a response mixing bare and wrapped Fields", () => {
+    const raw = {
+      vendor: "Acme Corp",
+      invoiceNumber: { value: "INV-1001" },
+      date: "2026-01-15",
+      currency: { value: "USD", uncertain: true },
+      lineItems: [{ description: "Widget", amount: { value: "10.00" } }],
+      subtotal: { value: "10.00" },
+      discount: "null",
+      shipping: 0,
+      tax: { value: null },
+      total: "10.00",
+    };
+
+    const result = normalizeRawFields(raw);
+
+    expect(result).toEqual({
+      vendor: { value: "Acme Corp", uncertain: false },
+      invoiceNumber: { value: "INV-1001" },
+      date: { value: "2026-01-15", uncertain: false },
+      currency: { value: "USD", uncertain: true },
+      lineItems: [
+        {
+          description: { value: "Widget", uncertain: false },
+          amount: { value: "10.00" },
+        },
+      ],
+      subtotal: { value: "10.00" },
+      discount: { value: null, uncertain: false },
+      shipping: { value: "0", uncertain: false },
+      tax: { value: null },
+      total: { value: "10.00", uncertain: false },
+    });
+  });
+
+  // Regression: a line item's own description/amount can be bare strings too, not just
+  // top-level header Fields.
+  it("accepts bare string description and amount within a line item", () => {
+    const raw = cleanRaw();
+    raw.lineItems = [{ description: "Gadget", amount: "5.50" }];
+
+    const result = normalizeRawFields(raw);
+
+    expect(result.lineItems).toEqual([
+      {
+        description: { value: "Gadget", uncertain: false },
+        amount: { value: "5.50", uncertain: false },
+      },
+    ]);
   });
 
   // Regression: discount, shipping, tax, and invoiceNumber are domain-optional - all four
