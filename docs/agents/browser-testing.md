@@ -15,3 +15,9 @@ input.dispatchEvent(new Event("change", { bubbles: true }));
 ```
 
 This drives the real `onChange` handler and the real `/api/extract` request, so it's suitable for checking the live Processing → Ok/Flagged/Failed status flow end-to-end, not just the pure domain logic.
+
+## Binary-file fetches can come back empty, indistinguishable from a real bug
+
+A `fetch()` of a binary file (PDF, image) from inside a browser session can be silently intercepted and returned as an empty `200`/`204` — this looks exactly like a server bug from inside the browser tool, but isn't one. On one developer's laptop the actual cause was Internet Download Manager hooking PDF responses; in an automated browser-tool session it can be the tool's own download-safety interception. Either way, don't treat an in-browser fetch result on a binary payload as proof of an app bug (or proof of its absence) without cross-checking via `curl` or a plain Node `fetch` outside the browser.
+
+Checking that the fetched bytes actually start with the right magic header (e.g. `%PDF-`) before trusting them turns this failure mode into the app's own friendly error instead of a confusing downstream 500.
