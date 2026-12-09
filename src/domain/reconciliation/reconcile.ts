@@ -42,6 +42,14 @@ function checkRequiredField(
   }
 }
 
+// Optional, unlike vendor/date - many receipts have no printed invoice number, so a missing
+// one is never Flagged; only a model-uncertain value is.
+function checkOptionalField(fieldName: string, field: RawTextField<string>, flags: Flag[]): void {
+  if (field.value !== null && field.uncertain) {
+    pushFlag(flags, fieldName, "model_uncertain");
+  }
+}
+
 // Required like vendor/date, but additionally normalized through parseCurrency - the same
 // parser buildExportRows.ts reuses - so a currency the model reports as a symbol or a
 // recognizable ISO code never gets flagged, and one neither parser recognizes always does.
@@ -94,7 +102,7 @@ export function reconcileAndFlag(fields: RawFields): ReconciliationResult {
   const flags: Flag[] = [];
 
   checkRequiredField("vendor", fields.vendor, flags);
-  checkRequiredField("invoiceNumber", fields.invoiceNumber, flags);
+  checkOptionalField("invoiceNumber", fields.invoiceNumber, flags);
   checkRequiredField("date", fields.date, flags);
   checkCurrencyField(fields.currency, flags);
 

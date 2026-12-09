@@ -1,6 +1,4 @@
-// Strips currency symbols (£, €, $, Rs) before a value is inspected for its decimal
-// separator. Matched case-insensitively so "rs" and "RS" are also recognized.
-const CURRENCY_SYMBOL_PATTERN = /Rs\.?|[£€$]/gi;
+import { CURRENCY_SYMBOL_PATTERN } from "./currencySymbols";
 
 const MONEY_PATTERN = /^-?\d+(\.\d{1,2})?$/;
 
