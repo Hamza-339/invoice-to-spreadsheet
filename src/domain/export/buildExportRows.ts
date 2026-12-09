@@ -1,25 +1,28 @@
-import { formatCents } from "./formatCents";
 import { parseMoney } from "../reconciliation/parseMoney";
 import type { BatchDocument } from "../batch/types";
 import type { Status } from "../reconciliation/types";
 
+// Money fields hold integer minor units (cents), never a formatted string or float - each
+// serializer (toCsv, toXlsxSheets) converts from cents at its own final cell write, so
+// neither can introduce float rounding and each can pick its own cell representation
+// (text for CSV, a real number for XLSX).
 export interface DocumentExportRow {
   document: string;
   status: Status;
   vendor: string;
   date: string;
-  subtotal: string;
-  discount: string;
-  shipping: string;
-  tax: string;
-  total: string;
+  subtotal: number | null;
+  discount: number | null;
+  shipping: number | null;
+  tax: number | null;
+  total: number | null;
   flags: string;
 }
 
 export interface LineItemExportRow {
   document: string;
   description: string;
-  amount: string;
+  amount: number | null;
 }
 
 export interface ExportRows {
@@ -28,33 +31,33 @@ export interface ExportRows {
 }
 
 // Single source of truth for each sheet's column headers and order, shared by toCsv.ts and
-// toXlsxSheets.ts so the two serializers can never drift apart.
-export const DOCUMENT_COLUMNS: { header: string; key: keyof DocumentExportRow }[] = [
+// toXlsxSheets.ts so the two serializers can never drift apart. `money: true` marks the
+// columns whose row value is cents, so each serializer knows which cells to convert.
+export const DOCUMENT_COLUMNS: { header: string; key: keyof DocumentExportRow; money?: true }[] = [
   { header: "Document", key: "document" },
   { header: "Status", key: "status" },
   { header: "Vendor", key: "vendor" },
   { header: "Date", key: "date" },
-  { header: "Subtotal", key: "subtotal" },
-  { header: "Discount", key: "discount" },
-  { header: "Shipping", key: "shipping" },
-  { header: "Tax", key: "tax" },
-  { header: "Total", key: "total" },
+  { header: "Subtotal", key: "subtotal", money: true },
+  { header: "Discount", key: "discount", money: true },
+  { header: "Shipping", key: "shipping", money: true },
+  { header: "Tax", key: "tax", money: true },
+  { header: "Total", key: "total", money: true },
   { header: "Flags", key: "flags" },
 ];
 
-export const LINE_ITEM_COLUMNS: { header: string; key: keyof LineItemExportRow }[] = [
+export const LINE_ITEM_COLUMNS: { header: string; key: keyof LineItemExportRow; money?: true }[] = [
   { header: "Document", key: "document" },
   { header: "Description", key: "description" },
-  { header: "Amount", key: "amount" },
+  { header: "Amount", key: "amount", money: true },
 ];
 
-// Re-parses a money string through the one shared parser (same as reconciliation) and
-// formats it back with exact integer arithmetic, so the export is never a float away from
-// what the Document actually says - and currency symbols/separators export cleanly too.
-function exportMoney(value: string | null): string {
-  if (value === null) return "";
-  const cents = parseMoney(value);
-  return cents === null ? "" : formatCents(cents);
+// Re-parses a money string through the one shared parser (same as reconciliation) into
+// cents, so the export is never a float away from what the Document actually says - and
+// currency symbols/separators export cleanly too. Formatting happens later, per serializer.
+function exportMoney(value: string | null): number | null {
+  if (value === null) return null;
+  return parseMoney(value);
 }
 
 export function buildExportRows(batch: BatchDocument[]): ExportRows {

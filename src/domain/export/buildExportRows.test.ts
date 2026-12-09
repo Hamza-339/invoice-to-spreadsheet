@@ -45,17 +45,17 @@ describe("buildExportRows", () => {
         status: "Ok",
         vendor: "Acme Corp",
         date: "2026-01-15",
-        subtotal: "15.50",
-        discount: "",
-        shipping: "2.00",
-        tax: "1.00",
-        total: "18.50",
+        subtotal: 1550,
+        discount: null,
+        shipping: 200,
+        tax: 100,
+        total: 1850,
         flags: "",
       },
     ]);
     expect(result.lineItems).toEqual([
-      { document: "invoice.pdf", description: "Widget", amount: "10.00" },
-      { document: "invoice.pdf", description: "Gadget", amount: "5.50" },
+      { document: "invoice.pdf", description: "Widget", amount: 1000 },
+      { document: "invoice.pdf", description: "Gadget", amount: 550 },
     ]);
   });
 
@@ -137,8 +137,8 @@ describe("buildExportRows", () => {
 
     const result = buildExportRows([okDocument({ fields })]);
 
-    expect(result.documents[0].subtotal).toBe("1300.00");
-    expect(result.documents[0].total).toBe("1300.00");
-    expect(result.lineItems[0].amount).toBe("1300.00");
+    expect(result.documents[0].subtotal).toBe(130000);
+    expect(result.documents[0].total).toBe(130000);
+    expect(result.lineItems[0].amount).toBe(130000);
   });
 });

@@ -18,15 +18,15 @@ function rows(): ExportRows {
         status: "Ok",
         vendor: "Acme Corp",
         date: "2026-01-15",
-        subtotal: "15.50",
-        discount: "",
-        shipping: "2.00",
-        tax: "1.00",
-        total: "18.50",
+        subtotal: 1550,
+        discount: null,
+        shipping: 200,
+        tax: 100,
+        total: 1850,
         flags: "",
       },
     ],
-    lineItems: [{ document: "invoice.pdf", description: "Widget", amount: "10.00" }],
+    lineItems: [{ document: "invoice.pdf", description: "Widget", amount: 1000 }],
   };
 }
 
@@ -60,20 +60,27 @@ describe("toXlsxSheets", () => {
       "Ok",
       "Acme Corp",
       "2026-01-15",
-      "15.50",
+      15.5,
       "",
-      "2.00",
-      "1.00",
-      "18.50",
+      2,
+      1,
+      18.5,
       "",
     ]);
   });
 
-  it("writes money cells as text, never a numeric type, so they can't be re-rounded by a float", () => {
+  it("writes money cells as a real number with a 0.00 format, converted from cents at the final write", () => {
     const [documentsSheet] = toXlsxSheets(rows());
     const subtotalCell = documentsSheet.data[1][4];
 
-    expect(subtotalCell).toMatchObject({ value: "15.50", type: String });
+    expect(subtotalCell).toMatchObject({ value: 15.5, type: Number, format: "0.00" });
+  });
+
+  it("writes a null money value as an empty text cell", () => {
+    const [documentsSheet] = toXlsxSheets(rows());
+    const discountCell = documentsSheet.data[1][5];
+
+    expect(discountCell).toMatchObject({ value: "", type: String });
   });
 
   it("writes the Line Items header row followed by one data row per Line Item", () => {
@@ -88,7 +95,7 @@ describe("toXlsxSheets", () => {
     expect(lineItemsSheet.data[1].map((cell) => cellValue(cell))).toEqual([
       "invoice.pdf",
       "Widget",
-      "10.00",
+      10,
     ]);
   });
 
