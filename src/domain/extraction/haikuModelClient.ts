@@ -66,18 +66,17 @@ const EXTRACT_TOOL: Anthropic.Tool = {
   },
 };
 
+// Stacking several "report value: null when unsure" instructions close together caused
+// Haiku to null out whole real Documents (confirmed against live samples, not simulated) -
+// it over-generalized the hedging advice from the Fields it was meant for to every other
+// Field. Keep this prompt to one such instruction; do not add another "report null if
+// uncertain/missing/doesn't show" paragraph for a new Field without re-testing on live Documents.
 const SYSTEM_PROMPT = `You read one invoice or receipt Document and report its Fields exactly as printed on it.
 
 Money fields (subtotal, discount, shipping, tax, total, and each line item's amount) are decimal
 strings like "12.34", exactly as shown - never computed, inferred, or rounded by you. If the
 Document doesn't state a value (e.g. no discount line), report value: null rather than guessing
 or computing it from other Fields.
-
-Always include the invoiceNumber and currency Fields, even when you report value: null for
-them - never omit either key. Report the invoice/receipt number exactly as printed
-(invoiceNumber), or value: null if the Document has none - many receipts don't print one.
-Report currency as printed - either a symbol (e.g. "$", "£", "€") or an ISO code (e.g. "USD")
-- or value: null if the Document doesn't show one; never guess it.
 
 For any Field you can read but aren't fully confident about, report uncertain: true alongside
 your best-effort value. If a Field is genuinely missing or illegible, report value: null.
