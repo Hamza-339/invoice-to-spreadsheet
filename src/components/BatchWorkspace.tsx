@@ -3,6 +3,7 @@
 import { useBatch } from "../hooks/useBatch";
 import { BatchTable } from "./BatchTable";
 import { ExportButtons } from "./ExportButtons";
+import { SampleInvoicesButton } from "./SampleInvoicesButton";
 import { UploadArea } from "./UploadArea";
 import styles from "./BatchWorkspace.module.css";
 
@@ -23,6 +24,7 @@ export function BatchWorkspace() {
       </div>
 
       <UploadArea onFiles={addFiles} rejections={rejections} />
+      <SampleInvoicesButton onFiles={addFiles} />
       <BatchTable
         batch={batch}
         onEditField={editField}
