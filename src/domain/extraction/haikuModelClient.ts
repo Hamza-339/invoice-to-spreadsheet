@@ -73,9 +73,10 @@ strings like "12.34", exactly as shown - never computed, inferred, or rounded by
 Document doesn't state a value (e.g. no discount line), report value: null rather than guessing
 or computing it from other Fields.
 
-Report the invoice/receipt number exactly as printed (invoiceNumber). Report currency as printed
-- either a symbol (e.g. "$", "£", "€") or an ISO code (e.g. "USD") - never guess a currency the
-Document doesn't show.
+Report the invoice/receipt number exactly as printed (invoiceNumber), or value: null if the
+Document has none - many receipts don't print one. Report currency as printed - either a
+symbol (e.g. "$", "£", "€") or an ISO code (e.g. "USD") - never guess a currency the Document
+doesn't show.
 
 For any Field you can read but aren't fully confident about, report uncertain: true alongside
 your best-effort value. If a Field is genuinely missing or illegible, report value: null.

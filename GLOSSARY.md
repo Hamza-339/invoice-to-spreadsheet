@@ -20,7 +20,7 @@ _Avoid_: Parsing, OCR
 A single structured data point produced by Extraction (e.g. vendor, date, line item amount, total).
 
 **Invoice Number**:
-The invoice/receipt number printed on a Document, reported exactly as printed. Required like vendor and date - a missing one is Flagged.
+The invoice/receipt number printed on a Document, reported exactly as printed. Optional, unlike vendor and date - many receipts have none, so a missing one is never Flagged.
 
 **Currency**:
 The Document's currency, reported by the model as printed (a symbol or an ISO code) and normalized to its ISO 4217 code (e.g. "$" and "USD" both normalize to USD) by the same parser Reconciliation Check uses to Flag one neither a known symbol nor a recognizable code.

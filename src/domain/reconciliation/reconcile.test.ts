@@ -273,9 +273,19 @@ describe("reconcileAndFlag", () => {
     ]);
   });
 
-  it("flags a null required Invoice Number", () => {
+  it("does not flag a missing Invoice Number - many receipts have none", () => {
     const fields = cleanFields();
     fields.invoiceNumber = textField(null);
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+  });
+
+  it("flags a model-uncertain Invoice Number", () => {
+    const fields = cleanFields();
+    fields.invoiceNumber = textField("INV-1001", true);
 
     const result = reconcileAndFlag(fields);
 
@@ -283,8 +293,8 @@ describe("reconcileAndFlag", () => {
     expect(result.flags).toEqual([
       {
         field: "invoiceNumber",
-        reason: "required_field_missing",
-        message: "This field is required but was not provided.",
+        reason: "model_uncertain",
+        message: "The model wasn't confident about this value.",
       },
     ]);
   });
