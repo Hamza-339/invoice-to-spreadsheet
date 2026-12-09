@@ -3,10 +3,14 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SampleInvoicesButton } from "./SampleInvoicesButton";
 
+function pdfBytes(): ArrayBuffer {
+  return new TextEncoder().encode("%PDF-1.7\n%fake").buffer as ArrayBuffer;
+}
+
 function fakePdfResponse() {
   return Promise.resolve({
     ok: true,
-    blob: () => Promise.resolve(new Blob([new Uint8Array([1, 2, 3])], { type: "application/pdf" })),
+    arrayBuffer: () => Promise.resolve(pdfBytes()),
   } as Response);
 }
 
@@ -44,6 +48,25 @@ describe("SampleInvoicesButton", () => {
     expect(onFiles).not.toHaveBeenCalled();
   });
 
+  it("shows an error and does not call onFiles when a 2xx response has no usable PDF body", async () => {
+    // A 2xx status doesn't guarantee a real body - an empty 204, a proxy, or a stale
+    // cache entry can all satisfy response.ok while handing back zero/garbage bytes.
+    const fetchMock = vi.fn(() =>
+      Promise.resolve({
+        ok: true,
+        arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
+      } as Response),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const onFiles = vi.fn();
+
+    render(<SampleInvoicesButton onFiles={onFiles} />);
+    fireEvent.click(screen.getByRole("button", { name: "Try with sample invoices" }));
+
+    await screen.findByText("Could not load the sample invoices. Please try again.");
+    expect(onFiles).not.toHaveBeenCalled();
+  });
+
   it("disables the button while the sample invoices are loading", async () => {
     const resolvers: Array<(value: Response) => void> = [];
     const fetchMock = vi.fn(
@@ -63,7 +86,7 @@ describe("SampleInvoicesButton", () => {
     for (const resolve of resolvers) {
       resolve({
         ok: true,
-        blob: () => Promise.resolve(new Blob([new Uint8Array([1])], { type: "application/pdf" })),
+        arrayBuffer: () => Promise.resolve(pdfBytes()),
       } as Response);
     }
 
