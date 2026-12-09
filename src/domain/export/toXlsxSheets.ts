@@ -11,13 +11,20 @@ function headerRow(columns: { header: string }[]): Row {
   return columns.map((column) => ({ value: column.header, fontWeight: "bold" }));
 }
 
-// Every cell is written as text (type: String), including money, so a spreadsheet
-// application can never re-round an exported value as a float. DocumentExportRow and
-// LineItemExportRow are both all-string-valued, so this generic indexing is safe even
-// though TS can't express "every property is a string" as a structural constraint.
-function dataRow(columns: { key: string }[], row: object): Row {
-  const values = row as Record<string, string>;
-  return columns.map((column) => ({ value: values[column.key], type: String }));
+// Money columns hold cents (see buildExportRows); this is the final cell write for XLSX,
+// so it's the one place that converts cents to a real number, formatted "0.00" so a
+// spreadsheet application displays it as money without storing it as text.
+function dataRow(columns: { key: string; money?: true }[], row: object): Row {
+  const values = row as Record<string, string | number | null>;
+  return columns.map((column) => {
+    if (column.money) {
+      const cents = values[column.key] as number | null;
+      return cents === null
+        ? { value: "", type: String }
+        : { value: cents / 100, type: Number, format: "0.00" };
+    }
+    return { value: values[column.key] as string, type: String };
+  });
 }
 
 export function toXlsxSheets(rows: ExportRows): XlsxSheet[] {
