@@ -1,5 +1,6 @@
 import { reconcileAndFlag } from "../reconciliation/reconcile";
 import type { Flag, RawFields, Status } from "../reconciliation/types";
+import { normalizeRawFields } from "./normalizeRawFields";
 import type { ExtractionInput, ModelClient } from "./types";
 
 export interface ExtractionOutcome {
@@ -33,6 +34,11 @@ export async function extractDocument(
     return { status: "Failed", fields: null, flags: [] };
   }
 
-  const { flags, status } = reconcileAndFlag(rawFields);
-  return { status, fields: rawFields, flags };
+  // The model's actual response doesn't reliably match the RawFields shape ModelClient
+  // promises - normalize once here, at the boundary, so reconciliation and everything
+  // downstream (export, the Review table) can trust the shape rather than each guarding
+  // against a Field being missing or malformed.
+  const fields = normalizeRawFields(rawFields);
+  const { flags, status } = reconcileAndFlag(fields);
+  return { status, fields, flags };
 }
