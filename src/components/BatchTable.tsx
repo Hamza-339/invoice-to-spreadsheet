@@ -129,8 +129,8 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
                 <td>
                   {doc.fields ? (
                     <EditableField
-                      key={`invoiceNumber-${doc.fields.invoiceNumber.value}`}
-                      value={doc.fields.invoiceNumber.value}
+                      key={`invoiceNumber-${doc.fields.invoiceNumber?.value}`}
+                      value={doc.fields.invoiceNumber?.value ?? null}
                       highlighted={isFlagged("invoiceNumber")}
                       canAccept={canAccept("invoiceNumber")}
                       onCommit={(value) => onEditField(doc.id, "invoiceNumber", value)}
@@ -157,8 +157,8 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
                 <td>
                   {doc.fields ? (
                     <EditableField
-                      key={`currency-${doc.fields.currency.value}`}
-                      value={doc.fields.currency.value}
+                      key={`currency-${doc.fields.currency?.value}`}
+                      value={doc.fields.currency?.value ?? null}
                       highlighted={isFlagged("currency")}
                       canAccept={canAccept("currency")}
                       onCommit={(value) => onEditField(doc.id, "currency", value)}

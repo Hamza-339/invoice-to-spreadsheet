@@ -351,6 +351,36 @@ describe("reconcileAndFlag", () => {
     ]);
   });
 
+  // Regression: a real Haiku response omitted the "currency" key entirely (not value: null,
+  // the whole Field was absent from the tool input), crashing parseCurrency via
+  // checkCurrencyField with "Cannot read properties of undefined (reading 'trim')".
+  it("flags an entirely absent Currency key as missing, without throwing", () => {
+    const fields = cleanFields();
+    delete (fields as Partial<RawFields>).currency;
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Flagged");
+    expect(result.flags).toEqual([
+      {
+        field: "currency",
+        reason: "required_field_missing",
+        message: "This field is required but was not provided.",
+      },
+    ]);
+  });
+
+  // Regression: same failure mode as currency, on the invoiceNumber path.
+  it("does not flag an entirely absent Invoice Number key, without throwing", () => {
+    const fields = cleanFields();
+    delete (fields as Partial<RawFields>).invoiceNumber;
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+  });
+
   it("flags a null required line item description", () => {
     const fields = cleanFields();
     fields.lineItems[0].description = textField(null);

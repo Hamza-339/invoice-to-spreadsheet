@@ -187,4 +187,18 @@ describe("buildExportRows", () => {
 
     expect(result.documents[0].invoiceNumber).toBe("");
   });
+
+  // Regression: a real Haiku response omitted the "currency" and "invoiceNumber" keys
+  // entirely (not value: null, the whole Field absent), which would crash buildExportRows
+  // reading `.value` off an undefined Field.
+  it("exports blank for entirely absent Invoice Number and Currency keys, without throwing", () => {
+    const fields = cleanFields();
+    delete (fields as Partial<RawFields>).invoiceNumber;
+    delete (fields as Partial<RawFields>).currency;
+
+    const result = buildExportRows([okDocument({ fields })]);
+
+    expect(result.documents[0].invoiceNumber).toBe("");
+    expect(result.documents[0].currency).toBe("");
+  });
 });

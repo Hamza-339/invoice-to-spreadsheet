@@ -43,9 +43,15 @@ function checkRequiredField(
 }
 
 // Optional, unlike vendor/date - many receipts have no printed invoice number, so a missing
-// one is never Flagged; only a model-uncertain value is.
-function checkOptionalField(fieldName: string, field: RawTextField<string>, flags: Flag[]): void {
-  if (field.value !== null && field.uncertain) {
+// one is never Flagged; only a model-uncertain value is. Accepts the whole Field being
+// undefined (the model can omit the key entirely, not just report value: null) so this never
+// throws - see the "entirely absent" regression tests in reconcile.test.ts.
+function checkOptionalField(
+  fieldName: string,
+  field: RawTextField<string> | null | undefined,
+  flags: Flag[],
+): void {
+  if (field?.value != null && field.uncertain) {
     pushFlag(flags, fieldName, "model_uncertain");
   }
 }
@@ -53,17 +59,19 @@ function checkOptionalField(fieldName: string, field: RawTextField<string>, flag
 // Required like vendor/date, but additionally normalized through parseCurrency - the same
 // parser buildExportRows.ts reuses - so a currency the model reports as a symbol or a
 // recognizable ISO code never gets flagged, and one neither parser recognizes always does.
-function checkCurrencyField(field: RawTextField<string>, flags: Flag[]): void {
-  if (field.value === null) {
+// Accepts the whole Field being undefined, for the same reason as checkOptionalField above.
+function checkCurrencyField(field: RawTextField<string> | null | undefined, flags: Flag[]): void {
+  const value = field?.value ?? null;
+  if (value === null) {
     pushFlag(flags, "currency", "required_field_missing");
     return;
   }
 
-  if (field.uncertain) {
+  if (field?.uncertain) {
     pushFlag(flags, "currency", "model_uncertain");
   }
 
-  if (parseCurrency(field.value) === null) {
+  if (parseCurrency(value) === null) {
     pushFlag(flags, "currency", "unrecognized_currency");
   }
 }

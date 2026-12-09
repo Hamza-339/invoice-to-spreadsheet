@@ -93,6 +93,20 @@ describe("BatchTable", () => {
     expect(screen.getByDisplayValue("USD")).toBeTruthy();
   });
 
+  // Regression: a real Haiku response omitted the "currency" and "invoiceNumber" keys
+  // entirely (not value: null, the whole Field absent), which would crash the table reading
+  // `.value` off an undefined Field.
+  it("renders a Document with entirely absent Invoice Number and Currency keys, without throwing", () => {
+    const doc = flaggedDocument();
+    const fields = doc.fields as Partial<typeof doc.fields>;
+    delete fields!.invoiceNumber;
+    delete fields!.currency;
+
+    expect(() =>
+      render(<BatchTable batch={[doc]} onEditField={noop} onAcceptField={noop} onRetry={noop} />),
+    ).not.toThrow();
+  });
+
   it("commits an edited Field value on blur", () => {
     const onEditField = vi.fn();
     render(
