@@ -25,3 +25,11 @@ Any normalization `reconcile.ts` applies to a raw Field (e.g. discount's sign - 
 ## Docs must track the code they describe
 
 When a diff contradicts a claim in an ADR or this file, update that doc in the same PR. A stale ADR is a worse reference than no ADR.
+
+## Validate fetched payloads, not just status
+
+A 2xx response can still carry an empty or wrong body (a stale cache entry, a proxy or browser extension that strips the payload, a truncated transfer). Before forwarding fetched bytes to another endpoint or parser, check the content itself (e.g. a magic-byte header), not just `response.ok`.
+
+## Testing
+
+Component tests assert on raw DOM properties (e.g. `button.disabled`, `input.value`), not `@testing-library/jest-dom` matchers (`toBeDisabled`) — this repo doesn't depend on jest-dom.
