@@ -5,10 +5,15 @@ import type { ExportRows } from "./buildExportRows";
 export interface XlsxSheet {
   sheet: string;
   data: Row[];
+  columns: { width: number }[];
 }
 
 function headerRow(columns: { header: string }[]): Row {
   return columns.map((column) => ({ value: column.header, fontWeight: "bold" }));
+}
+
+function columnWidths(columns: { width: number }[]): { width: number }[] {
+  return columns.map((column) => ({ width: column.width }));
 }
 
 // Money columns hold cents (see buildExportRows); this is the final cell write for XLSX,
@@ -35,6 +40,7 @@ export function toXlsxSheets(rows: ExportRows): XlsxSheet[] {
         headerRow(DOCUMENT_COLUMNS),
         ...rows.documents.map((row) => dataRow(DOCUMENT_COLUMNS, row)),
       ],
+      columns: columnWidths(DOCUMENT_COLUMNS),
     },
     {
       sheet: "Line Items",
@@ -42,6 +48,7 @@ export function toXlsxSheets(rows: ExportRows): XlsxSheet[] {
         headerRow(LINE_ITEM_COLUMNS),
         ...rows.lineItems.map((row) => dataRow(LINE_ITEM_COLUMNS, row)),
       ],
+      columns: columnWidths(LINE_ITEM_COLUMNS),
     },
   ];
 }

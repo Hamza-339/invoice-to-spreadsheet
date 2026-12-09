@@ -99,6 +99,15 @@ describe("toXlsxSheets", () => {
     ]);
   });
 
+  it("sets a column width for every column on both sheets", () => {
+    const [documentsSheet, lineItemsSheet] = toXlsxSheets(rows());
+
+    expect(documentsSheet.columns).toHaveLength(documentsSheet.data[0].length);
+    expect(documentsSheet.columns.every((column) => column.width > 0)).toBe(true);
+    expect(lineItemsSheet.columns).toHaveLength(lineItemsSheet.data[0].length);
+    expect(lineItemsSheet.columns.every((column) => column.width > 0)).toBe(true);
+  });
+
   it("is accepted by write-excel-file and produces a real, non-empty XLSX buffer", async () => {
     const buffer = await writeXlsxFile(toXlsxSheets(rows())).toBuffer();
 
