@@ -130,7 +130,7 @@ export function createHaikuModelClient(
   const client = new Anthropic({ apiKey });
 
   return {
-    async extractFields(input: ExtractionInput): Promise<RawFields | null> {
+    async extractFields(input: ExtractionInput): Promise<unknown> {
       const documentBlock = toContentBlock(input);
       if (documentBlock === null) {
         return null;
