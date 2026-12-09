@@ -9,7 +9,9 @@ function textField(value: string | null, uncertain?: boolean) {
 function cleanFields(): RawFields {
   return {
     vendor: textField("Acme Corp"),
+    invoiceNumber: textField("INV-1001"),
     date: textField("2026-01-15"),
+    currency: textField("USD"),
     lineItems: [
       { description: textField("Widget"), amount: textField("10.00") },
       { description: textField("Gadget"), amount: textField("5.50") },
@@ -268,6 +270,74 @@ describe("reconcileAndFlag", () => {
     expect(result.status).toBe("Flagged");
     expect(result.flags).toEqual([
       { field: "total", reason: "negative_total", message: "Total is negative." },
+    ]);
+  });
+
+  it("flags a null required Invoice Number", () => {
+    const fields = cleanFields();
+    fields.invoiceNumber = textField(null);
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Flagged");
+    expect(result.flags).toEqual([
+      {
+        field: "invoiceNumber",
+        reason: "required_field_missing",
+        message: "This field is required but was not provided.",
+      },
+    ]);
+  });
+
+  it("accepts a Currency symbol the same way parseMoney strips it, without flagging", () => {
+    const fields = cleanFields();
+    fields.currency = textField("€");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+  });
+
+  it("accepts a Currency already reported as an ISO code, case-insensitively", () => {
+    const fields = cleanFields();
+    fields.currency = textField("gbp");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Ok");
+    expect(result.flags).toEqual([]);
+  });
+
+  it("flags a Currency neither a known symbol nor a recognizable ISO code", () => {
+    const fields = cleanFields();
+    fields.currency = textField("Dollars");
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Flagged");
+    expect(result.flags).toEqual([
+      {
+        field: "currency",
+        reason: "unrecognized_currency",
+        message: "This currency could not be recognized.",
+      },
+    ]);
+  });
+
+  it("flags a null required Currency", () => {
+    const fields = cleanFields();
+    fields.currency = textField(null);
+
+    const result = reconcileAndFlag(fields);
+
+    expect(result.status).toBe("Flagged");
+    expect(result.flags).toEqual([
+      {
+        field: "currency",
+        reason: "required_field_missing",
+        message: "This field is required but was not provided.",
+      },
     ]);
   });
 

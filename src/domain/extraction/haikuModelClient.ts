@@ -30,7 +30,9 @@ const EXTRACT_TOOL: Anthropic.Tool = {
           "false if the Document is unreadable, not an invoice/receipt, or not a supported file type",
       },
       vendor: TEXT_FIELD_SCHEMA,
+      invoiceNumber: TEXT_FIELD_SCHEMA,
       date: TEXT_FIELD_SCHEMA,
+      currency: TEXT_FIELD_SCHEMA,
       lineItems: {
         type: "array",
         items: {
@@ -51,7 +53,9 @@ const EXTRACT_TOOL: Anthropic.Tool = {
     required: [
       "readable",
       "vendor",
+      "invoiceNumber",
       "date",
+      "currency",
       "lineItems",
       "subtotal",
       "discount",
@@ -69,6 +73,10 @@ strings like "12.34", exactly as shown - never computed, inferred, or rounded by
 Document doesn't state a value (e.g. no discount line), report value: null rather than guessing
 or computing it from other Fields.
 
+Report the invoice/receipt number exactly as printed (invoiceNumber). Report currency as printed
+- either a symbol (e.g. "$", "£", "€") or an ISO code (e.g. "USD") - never guess a currency the
+Document doesn't show.
+
 For any Field you can read but aren't fully confident about, report uncertain: true alongside
 your best-effort value. If a Field is genuinely missing or illegible, report value: null.
 
@@ -78,7 +86,9 @@ set readable: false and leave the other Fields as nulls.`;
 interface RawExtractionToolInput {
   readable: boolean;
   vendor: RawFields["vendor"];
+  invoiceNumber: RawFields["invoiceNumber"];
   date: RawFields["date"];
+  currency: RawFields["currency"];
   lineItems: RawFields["lineItems"];
   subtotal: RawFields["subtotal"];
   discount: RawFields["discount"];

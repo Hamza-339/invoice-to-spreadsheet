@@ -17,7 +17,9 @@ function rows(): ExportRows {
         document: "invoice.pdf",
         status: "Ok",
         vendor: "Acme Corp",
+        invoiceNumber: "INV-1001",
         date: "2026-01-15",
+        currency: "USD",
         subtotal: 1550,
         discount: null,
         shipping: 200,
@@ -47,7 +49,9 @@ describe("toXlsxSheets", () => {
       "Document",
       "Status",
       "Vendor",
+      "Invoice Number",
       "Date",
+      "Currency",
       "Subtotal",
       "Discount",
       "Shipping",
@@ -59,7 +63,9 @@ describe("toXlsxSheets", () => {
       "invoice.pdf",
       "Ok",
       "Acme Corp",
+      "INV-1001",
       "2026-01-15",
+      "USD",
       15.5,
       "",
       2,
@@ -71,14 +77,14 @@ describe("toXlsxSheets", () => {
 
   it("writes money cells as a real number with a 0.00 format, converted from cents at the final write", () => {
     const [documentsSheet] = toXlsxSheets(rows());
-    const subtotalCell = documentsSheet.data[1][4];
+    const subtotalCell = documentsSheet.data[1][6];
 
     expect(subtotalCell).toMatchObject({ value: 15.5, type: Number, format: "0.00" });
   });
 
   it("writes a null money value as an empty text cell", () => {
     const [documentsSheet] = toXlsxSheets(rows());
-    const discountCell = documentsSheet.data[1][5];
+    const discountCell = documentsSheet.data[1][7];
 
     expect(discountCell).toMatchObject({ value: "", type: String });
   });

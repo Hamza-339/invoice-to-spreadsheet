@@ -10,7 +10,9 @@ function textField(value: string | null, uncertain?: boolean) {
 function cleanFields(): RawFields {
   return {
     vendor: textField("Acme Corp"),
+    invoiceNumber: textField("INV-1001"),
     date: textField("2026-01-15"),
+    currency: textField("USD"),
     lineItems: [
       { description: textField("Widget"), amount: textField("10.00") },
       { description: textField("Gadget"), amount: textField("5.50") },

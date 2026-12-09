@@ -19,6 +19,12 @@ _Avoid_: Parsing, OCR
 **Field**:
 A single structured data point produced by Extraction (e.g. vendor, date, line item amount, total).
 
+**Invoice Number**:
+The invoice/receipt number printed on a Document, reported exactly as printed. Required like vendor and date - a missing one is Flagged.
+
+**Currency**:
+The Document's currency, reported by the model as printed (a symbol or an ISO code) and normalized to its ISO 4217 code (e.g. "$" and "USD" both normalize to USD) by the same parser Reconciliation Check uses to Flag one neither a known symbol nor a recognizable code.
+
 **Reconciliation Check**:
 A deterministic, code-based arithmetic validation run after Extraction: line items sum to the subtotal, and subtotal minus discount plus shipping plus tax equals the total. The model never performs this check; code does. Tolerates up to 1 cent of difference before flagging a mismatch, to absorb benign per-line rounding noise.
 _Avoid_: Validation (too generic), verification
@@ -28,7 +34,7 @@ A marker on a Field indicating it needs human attention, carrying a Flag Reason.
 _Avoid_: Error, warning
 
 **Flag Reason**:
-The plain-English explanation shown alongside a Flag (e.g. "This field is required but was not provided.", "The model wasn't confident about this value.", "This value could not be read as a number.", "Line items do not add up to the printed subtotal.", "Total does not match subtotal plus tax.", "Total is negative."). Always a complete sentence, never a raw field path.
+The plain-English explanation shown alongside a Flag (e.g. "This field is required but was not provided.", "The model wasn't confident about this value.", "This value could not be read as a number.", "This currency could not be recognized.", "Line items do not add up to the printed subtotal.", "Total does not match subtotal plus tax.", "Total is negative."). Always a complete sentence, never a raw field path.
 
 **Status**:
 The current state of a Document within a Batch: Processing, Ok, Flagged, or Failed.

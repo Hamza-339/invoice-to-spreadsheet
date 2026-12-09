@@ -7,7 +7,9 @@ function row(overrides: Partial<DocumentExportRow> = {}): DocumentExportRow {
     document: "invoice.pdf",
     status: "Ok",
     vendor: "Acme Corp",
+    invoiceNumber: "INV-1001",
     date: "2026-01-15",
+    currency: "USD",
     subtotal: 1550,
     discount: null,
     shipping: 200,
@@ -23,15 +25,23 @@ describe("toCsv", () => {
     const csv = toCsv([row()]);
 
     expect(csv).toBe(
-      "Document,Status,Vendor,Date,Subtotal,Discount,Shipping,Tax,Total,Flags\r\n" +
-        "invoice.pdf,Ok,Acme Corp,2026-01-15,15.50,,2.00,1.00,18.50,\r\n",
+      "Document,Status,Vendor,Invoice Number,Date,Currency,Subtotal,Discount,Shipping,Tax,Total,Flags\r\n" +
+        "invoice.pdf,Ok,Acme Corp,INV-1001,2026-01-15,USD,15.50,,2.00,1.00,18.50,\r\n",
     );
   });
 
   it("writes just the header row for an empty Batch", () => {
     const csv = toCsv([]);
 
-    expect(csv).toBe("Document,Status,Vendor,Date,Subtotal,Discount,Shipping,Tax,Total,Flags\r\n");
+    expect(csv).toBe(
+      "Document,Status,Vendor,Invoice Number,Date,Currency,Subtotal,Discount,Shipping,Tax,Total,Flags\r\n",
+    );
+  });
+
+  it("writes a missing Invoice Number as an empty field", () => {
+    const csv = toCsv([row({ invoiceNumber: "" })]);
+
+    expect(csv).toContain("Acme Corp,,2026-01-15,USD");
   });
 
   it("quotes a field containing a comma", () => {

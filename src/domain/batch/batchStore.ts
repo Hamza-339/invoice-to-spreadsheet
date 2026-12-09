@@ -64,7 +64,9 @@ export function resolveDocument(
 const LINE_ITEM_FIELD_PATTERN = /^lineItems\[(\d+)\]\.(description|amount)$/;
 const SIMPLE_FIELD_NAMES = [
   "vendor",
+  "invoiceNumber",
   "date",
+  "currency",
   "subtotal",
   "discount",
   "shipping",

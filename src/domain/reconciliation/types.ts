@@ -2,6 +2,7 @@ export type FlagReason =
   | "required_field_missing"
   | "model_uncertain"
   | "parse_failure"
+  | "unrecognized_currency"
   | "subtotal_mismatch"
   | "total_mismatch"
   | "negative_total";
@@ -24,7 +25,11 @@ export interface RawLineItem {
 
 export interface RawFields {
   vendor: RawTextField<string>;
+  invoiceNumber: RawTextField<string>;
   date: RawTextField<string>;
+  // Reported as printed (a symbol or an ISO code) - normalized to an ISO 4217 code by
+  // parseCurrency, the same parser reconcile.ts uses to flag an unrecognized one.
+  currency: RawTextField<string>;
   lineItems: RawLineItem[];
   subtotal: RawMoneyField;
   discount: RawMoneyField;
