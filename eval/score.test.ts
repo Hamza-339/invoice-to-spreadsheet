@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { aggregateScores, scoreFixture } from "./score";
-import type { FixtureGroundTruth, ExtractionOutcomeForScoring } from "./score";
+import { aggregateScores, scoreDocument } from "./score";
+import type { EvalGroundTruth, ExtractionOutcomeForScoring } from "./score";
 
 function textField(value: string | null, uncertain?: boolean) {
   return { value, uncertain };
 }
 
-function groundTruth(overrides: Partial<FixtureGroundTruth> = {}): FixtureGroundTruth {
+function groundTruth(overrides: Partial<EvalGroundTruth> = {}): EvalGroundTruth {
   return {
     fileName: "01-clean.pdf",
     mimeType: "application/pdf",
@@ -53,9 +53,9 @@ function matchingOutcome(): ExtractionOutcomeForScoring {
   };
 }
 
-describe("scoreFixture", () => {
+describe("scoreDocument", () => {
   it("matches every field when the extracted outcome agrees with ground truth", () => {
-    const result = scoreFixture(groundTruth(), matchingOutcome());
+    const result = scoreDocument(groundTruth(), matchingOutcome());
 
     expect(result.fileName).toBe("01-clean.pdf");
     expect(result.status).toBe("Ok");
@@ -73,7 +73,7 @@ describe("scoreFixture", () => {
   });
 
   it("scores every field false when extraction Failed (fields null)", () => {
-    const result = scoreFixture(groundTruth(), { status: "Failed", fields: null, flags: [] });
+    const result = scoreDocument(groundTruth(), { status: "Failed", fields: null, flags: [] });
 
     expect(result.status).toBe("Failed");
     expect(result.fieldMatches).toEqual({
@@ -100,7 +100,7 @@ describe("scoreFixture", () => {
       { field: "total", reason: "total_mismatch", message: "Total does not match subtotal plus tax." },
     ];
 
-    const result = scoreFixture(wrongTotal, outcome);
+    const result = scoreDocument(wrongTotal, outcome);
 
     expect(result.mismatchExpected).toBe(true);
     expect(result.mismatchDetected).toBe(true);
@@ -113,7 +113,7 @@ describe("scoreFixture", () => {
     });
     const outcome = matchingOutcome();
 
-    const result = scoreFixture(wrongTotal, outcome);
+    const result = scoreDocument(wrongTotal, outcome);
 
     expect(result.mismatchExpected).toBe(true);
     expect(result.mismatchDetected).toBe(false);
@@ -123,12 +123,12 @@ describe("scoreFixture", () => {
     const symbolGroundTruth = groundTruth({ fields: { ...groundTruth().fields, currency: "$" } });
     const isoOutcome = matchingOutcome();
     isoOutcome.fields!.currency = textField("USD");
-    expect(scoreFixture(symbolGroundTruth, isoOutcome).fieldMatches.currency).toBe(true);
+    expect(scoreDocument(symbolGroundTruth, isoOutcome).fieldMatches.currency).toBe(true);
 
     const isoGroundTruth = groundTruth({ fields: { ...groundTruth().fields, currency: "USD" } });
     const symbolOutcome = matchingOutcome();
     symbolOutcome.fields!.currency = textField("$");
-    expect(scoreFixture(isoGroundTruth, symbolOutcome).fieldMatches.currency).toBe(true);
+    expect(scoreDocument(isoGroundTruth, symbolOutcome).fieldMatches.currency).toBe(true);
   });
 
   it("matches a discount the model reported as a negative number against a positive ground truth", () => {
@@ -138,7 +138,7 @@ describe("scoreFixture", () => {
     const outcome = matchingOutcome();
     outcome.fields!.discount = textField("-2.13");
 
-    const result = scoreFixture(
+    const result = scoreDocument(
       groundTruth({ fields: { ...groundTruth().fields, discountCents: 213 } }),
       outcome,
     );
@@ -153,7 +153,7 @@ describe("scoreFixture", () => {
       { description: textField("Gadget"), amount: textField("not a number") },
     ];
 
-    const result = scoreFixture(groundTruth(), outcome);
+    const result = scoreDocument(groundTruth(), outcome);
 
     expect(result.fieldMatches.lineItemsSubtotal).toBe(false);
   });
@@ -161,15 +161,15 @@ describe("scoreFixture", () => {
 
 describe("aggregateScores", () => {
   it("computes field accuracy, overall accuracy, mismatch detection, and flag rate over a mixed set", () => {
-    const perfect = scoreFixture(groundTruth(), matchingOutcome());
+    const perfect = scoreDocument(groundTruth(), matchingOutcome());
 
-    const failed = scoreFixture(groundTruth({ fileName: "02-failed.pdf" }), {
+    const failed = scoreDocument(groundTruth({ fileName: "02-failed.pdf" }), {
       status: "Failed",
       fields: null,
       flags: [],
     });
 
-    const detectedMismatch = scoreFixture(
+    const detectedMismatch = scoreDocument(
       groundTruth({ fileName: "03-wrong-total.pdf", expectedMismatchFlagReason: "total_mismatch" }),
       {
         status: "Flagged",
@@ -180,15 +180,15 @@ describe("aggregateScores", () => {
 
     const report = aggregateScores([perfect, failed, detectedMismatch]);
 
-    expect(report.fixtureCount).toBe(3);
+    expect(report.documentCount).toBe(3);
     expect(report.fieldAccuracy.vendor).toBeCloseTo(2 / 3);
     expect(report.overallFieldAccuracy).toBeCloseTo((9 + 0 + 9) / (3 * 9));
     expect(report.mismatchDetectionRate).toBe(1);
     expect(report.flagRate).toBeCloseTo(2 / 3);
   });
 
-  it("reports a mismatchDetectionRate of 1 when no fixture has an injected mismatch", () => {
-    const report = aggregateScores([scoreFixture(groundTruth(), matchingOutcome())]);
+  it("reports a mismatchDetectionRate of 1 when no Document has an injected mismatch", () => {
+    const report = aggregateScores([scoreDocument(groundTruth(), matchingOutcome())]);
 
     expect(report.mismatchDetectionRate).toBe(1);
   });
@@ -197,7 +197,7 @@ describe("aggregateScores", () => {
     const report = aggregateScores([]);
 
     expect(report).toEqual({
-      fixtureCount: 0,
+      documentCount: 0,
       fieldAccuracy: {
         vendor: 0,
         invoiceNumber: 0,

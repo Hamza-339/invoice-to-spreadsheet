@@ -1,7 +1,8 @@
 // The Eval harness (issue #12): runs the real extraction pipeline - the same
-// extractDocument + createHaikuModelClient used by /api/extract - over the labelled fixture
-// set in eval/fixtures/, scores the result against eval/fixtures/ground-truth.json with the
-// pure scorer in eval/score.ts, and prints field accuracy, mismatch detection, and flag rate.
+// extractDocument + createHaikuModelClient used by /api/extract - over the labelled Eval
+// Documents in eval/documents/, scores the result against eval/documents/ground-truth.json
+// with the pure scorer in eval/score.ts, and prints field accuracy, mismatch detection, and
+// flag rate.
 //
 // Run manually: `npm run eval` (optionally `npm run eval -- --limit=5` while developing, to
 // avoid spending on the full set). Requires ANTHROPIC_API_KEY. Deliberately not wired into
@@ -11,10 +12,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { extractDocument, ModelCallError } from "../src/domain/extraction/extract";
 import { createHaikuModelClient } from "../src/domain/extraction/haikuModelClient";
-import { aggregateScores, scoreFixture, SCORED_FIELD_NAMES } from "./score";
-import type { FixtureGroundTruth } from "./score";
+import { aggregateScores, scoreDocument, SCORED_FIELD_NAMES } from "./score";
+import type { EvalGroundTruth } from "./score";
 
-const fixturesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures");
+const documentsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "documents");
 
 function parseLimit(argv: string[]): number | null {
   const flag = argv.find((arg) => arg.startsWith("--limit="));
@@ -27,13 +28,13 @@ function formatPercent(fraction: number): string {
   return `${(fraction * 100).toFixed(1)}%`;
 }
 
-async function loadGroundTruths(limit: number | null): Promise<FixtureGroundTruth[]> {
-  const raw = await readFile(path.join(fixturesDir, "ground-truth.json"), "utf8");
-  const groundTruths: FixtureGroundTruth[] = JSON.parse(raw);
-  const files = new Set(await readdir(fixturesDir));
+async function loadGroundTruths(limit: number | null): Promise<EvalGroundTruth[]> {
+  const raw = await readFile(path.join(documentsDir, "ground-truth.json"), "utf8");
+  const groundTruths: EvalGroundTruth[] = JSON.parse(raw);
+  const files = new Set(await readdir(documentsDir));
   for (const { fileName } of groundTruths) {
     if (!files.has(fileName)) {
-      throw new Error(`ground-truth.json references missing fixture: ${fileName}`);
+      throw new Error(`ground-truth.json references a missing Document: ${fileName}`);
     }
   }
   return limit === null ? groundTruths : groundTruths.slice(0, limit);
@@ -50,10 +51,10 @@ async function main(): Promise<void> {
   const modelClient = createHaikuModelClient();
 
   const scores = [];
-  const perFixtureMs: number[] = [];
+  const perDocumentMs: number[] = [];
 
   for (const groundTruth of groundTruths) {
-    const data = await readFile(path.join(fixturesDir, groundTruth.fileName));
+    const data = await readFile(path.join(documentsDir, groundTruth.fileName));
     const startedAt = performance.now();
 
     try {
@@ -61,34 +62,34 @@ async function main(): Promise<void> {
         data: data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
         mimeType: groundTruth.mimeType,
       });
-      perFixtureMs.push(performance.now() - startedAt);
-      scores.push(scoreFixture(groundTruth, outcome));
+      perDocumentMs.push(performance.now() - startedAt);
+      scores.push(scoreDocument(groundTruth, outcome));
     } catch (error) {
-      perFixtureMs.push(performance.now() - startedAt);
+      perDocumentMs.push(performance.now() - startedAt);
       const reason = error instanceof ModelCallError ? error.cause : error;
       console.error(`${groundTruth.fileName}: extraction threw`, reason);
-      scores.push(scoreFixture(groundTruth, { status: "Failed", fields: null, flags: [] }));
+      scores.push(scoreDocument(groundTruth, { status: "Failed", fields: null, flags: [] }));
     }
 
     console.log(`  ${groundTruth.fileName} -> ${scores[scores.length - 1].status}`);
   }
 
   const report = aggregateScores(scores);
-  const totalMs = perFixtureMs.reduce((sum, ms) => sum + ms, 0);
+  const totalMs = perDocumentMs.reduce((sum, ms) => sum + ms, 0);
 
   console.log("\nEval report");
   console.log("===========");
-  console.log(`Fixtures run: ${report.fixtureCount}`);
+  console.log(`Documents run: ${report.documentCount}`);
   console.log(`Overall field accuracy: ${formatPercent(report.overallFieldAccuracy)}`);
   for (const name of SCORED_FIELD_NAMES) {
     console.log(`  ${name}: ${formatPercent(report.fieldAccuracy[name])}`);
   }
   console.log(
-    `Mismatch detection rate (fixtures with an injected arithmetic defect): ${formatPercent(report.mismatchDetectionRate)}`,
+    `Mismatch detection rate (Documents with an injected arithmetic defect): ${formatPercent(report.mismatchDetectionRate)}`,
   );
-  console.log(`Flag rate (fixtures resolved as Flagged or Failed): ${formatPercent(report.flagRate)}`);
+  console.log(`Flag rate (Documents resolved as Flagged or Failed): ${formatPercent(report.flagRate)}`);
   console.log(
-    `Time: ${(totalMs / 1000).toFixed(1)}s total, ${(totalMs / perFixtureMs.length / 1000).toFixed(1)}s/fixture average`,
+    `Time: ${(totalMs / 1000).toFixed(1)}s total, ${(totalMs / perDocumentMs.length / 1000).toFixed(1)}s/Document average`,
   );
 }
 
