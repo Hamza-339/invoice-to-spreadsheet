@@ -1,28 +1,33 @@
 .wrapper {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: 70vh;
   border: 1px solid #e3e6eb;
   border-radius: 12px;
 }
 
 .table {
   width: 100%;
+  min-width: 60rem;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 .table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   text-align: left;
-  padding: 0.65rem 0.9rem;
+  padding: 0.55rem 0.9rem;
   background: #f5f6f8;
   font-weight: 600;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: #4b5563;
   white-space: nowrap;
   border-bottom: 1px solid #e3e6eb;
 }
 
 .table td {
-  padding: 0.65rem 0.9rem;
+  padding: 0.5rem 0.9rem;
   border-bottom: 1px solid #edeff2;
   vertical-align: top;
 }
@@ -31,8 +36,17 @@
   border-bottom: none;
 }
 
+.table tbody tr {
+  animation: rowIn 0.28s ease-out;
+}
+
+.table tbody tr:hover {
+  background: #fafbfc;
+}
+
 .documentName {
   font-weight: 600;
+  word-break: break-word;
 }
 
 .muted {
@@ -45,28 +59,43 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.35rem;
+  min-width: 16rem;
 }
 
 .lineItem {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  white-space: nowrap;
+  gap: 0.5rem;
 }
 
 .totals {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.3rem;
   font-weight: 600;
+  min-width: 10rem;
 }
 
 .totalsRow {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  white-space: nowrap;
+  gap: 0.5rem;
+}
+
+@keyframes rowIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .flags {
@@ -84,30 +113,34 @@
 }
 
 .empty {
-  padding: 2rem;
+  padding: 3rem 2rem;
   text-align: center;
   color: #9aa3b2;
+  font-size: 0.95rem;
 }
 
 .editableField {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  min-width: 9rem;
 }
 
 .fieldInput {
   min-width: 0;
-  width: 8rem;
+  width: 100%;
+  flex: 1;
   padding: 0.3rem 0.45rem;
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
   font: inherit;
   color: inherit;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .fieldInput:hover,
-.fieldInput:focus {
+.fieldInput:focus-visible {
   border-color: #c3c9d4;
   background: #fafbfc;
   outline: none;
@@ -137,6 +170,11 @@
   background: #eef3ff;
 }
 
+.acceptButton,
+.retryButton {
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
 @media (prefers-color-scheme: dark) {
   .wrapper {
     border-color: #2b313c;
@@ -149,6 +187,9 @@
   .table td {
     border-bottom-color: #22262e;
   }
+  .table tbody tr:hover {
+    background: #171a20;
+  }
   .muted,
   .empty {
     color: #6b7280;
@@ -157,7 +198,7 @@
     color: #f4b63f;
   }
   .fieldInput:hover,
-  .fieldInput:focus {
+  .fieldInput:focus-visible {
     border-color: #3a4150;
     background: #171a20;
   }

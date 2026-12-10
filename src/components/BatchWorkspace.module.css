@@ -4,36 +4,45 @@
   padding: 2.5rem 1.5rem 4rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.75rem;
 }
 
-.header h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
+.hero {
+  padding: 2.75rem 2rem;
+  border-radius: 16px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(120deg, #1a56db, #6a3fd0, #1a56db);
+  background-size: 200% 200%;
+  animation: heroGradient 10s ease-in-out infinite;
 }
 
-.header p {
-  margin-top: 0.3rem;
-  color: #6b7280;
+.heroTitle {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
-.flaggedCount {
-  display: inline-block;
+.heroTagline {
   margin-top: 0.6rem;
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  background: #fff4e0;
-  color: #9a5b00;
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 34rem;
+  margin-inline: auto;
 }
 
-@media (prefers-color-scheme: dark) {
-  .header p {
-    color: #9aa3b2;
+@keyframes heroGradient {
+  0%,
+  100% {
+    background-position: 0% 50%;
   }
-  .flaggedCount {
-    background: #3a2a05;
-    color: #f4b63f;
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    animation: none;
   }
 }
