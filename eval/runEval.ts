@@ -80,7 +80,9 @@ async function main(): Promise<void> {
   console.log("\nEval report");
   console.log("===========");
   console.log(`Documents run: ${report.documentCount}`);
-  console.log(`Overall field accuracy: ${formatPercent(report.overallFieldAccuracy)}`);
+  console.log(
+    `Overall field accuracy (over ${report.readableDocumentCount} readable Documents): ${formatPercent(report.overallFieldAccuracy)}`,
+  );
   for (const name of SCORED_FIELD_NAMES) {
     console.log(`  ${name}: ${formatPercent(report.fieldAccuracy[name])}`);
   }
@@ -88,6 +90,9 @@ async function main(): Promise<void> {
     `Mismatch detection rate (Documents with an injected arithmetic defect): ${formatPercent(report.mismatchDetectionRate)}`,
   );
   console.log(`Flag rate (Documents resolved as Flagged or Failed): ${formatPercent(report.flagRate)}`);
+  console.log(
+    `Unreadable capture rejection rate (degraded_capture Documents correctly resolved Failed): ${formatPercent(report.unreadableCaptureRejectionRate)} (${report.unreadableCaptureRejectedCount}/${report.unreadableCaptureCount})`,
+  );
   console.log(
     `Time: ${(totalMs / 1000).toFixed(1)}s total, ${(totalMs / perDocumentMs.length / 1000).toFixed(1)}s/Document average`,
   );

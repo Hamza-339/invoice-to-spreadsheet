@@ -48,6 +48,7 @@ export type ScoredFieldName = (typeof SCORED_FIELD_NAMES)[number];
 export interface EvalScore {
   fileName: string;
   status: Status;
+  defect: Defect;
   fieldMatches: Record<ScoredFieldName, boolean>;
   mismatchExpected: boolean;
   mismatchDetected: boolean;
@@ -55,10 +56,14 @@ export interface EvalScore {
 
 export interface EvalReport {
   documentCount: number;
+  readableDocumentCount: number;
   fieldAccuracy: Record<ScoredFieldName, number>;
   overallFieldAccuracy: number;
   mismatchDetectionRate: number;
   flagRate: number;
+  unreadableCaptureCount: number;
+  unreadableCaptureRejectedCount: number;
+  unreadableCaptureRejectionRate: number;
 }
 
 function textMatches(expected: string | null, actual: string | null | undefined): boolean {
@@ -147,6 +152,7 @@ export function scoreDocument(
   return {
     fileName: groundTruth.fileName,
     status: outcome.status,
+    defect: groundTruth.defect,
     fieldMatches,
     mismatchExpected,
     mismatchDetected,
@@ -156,15 +162,23 @@ export function scoreDocument(
 export function aggregateScores(scores: EvalScore[]): EvalReport {
   const documentCount = scores.length;
 
+  // Field accuracy is computed only over readable Documents (status !== "Failed"). A Failed
+  // Document correctly produced no Fields - that's unreadable-capture handling working as
+  // intended, not a field miss, and is reported separately below.
+  const readableScores = scores.filter((s) => s.status !== "Failed");
+  const readableDocumentCount = readableScores.length;
+
   const fieldAccuracy = Object.fromEntries(
     SCORED_FIELD_NAMES.map((name) => [
       name,
-      documentCount === 0 ? 0 : scores.filter((s) => s.fieldMatches[name]).length / documentCount,
+      readableDocumentCount === 0
+        ? 0
+        : readableScores.filter((s) => s.fieldMatches[name]).length / readableDocumentCount,
     ]),
   ) as Record<ScoredFieldName, number>;
 
-  const totalFieldChecks = documentCount * SCORED_FIELD_NAMES.length;
-  const totalFieldMatches = scores.reduce(
+  const totalFieldChecks = readableDocumentCount * SCORED_FIELD_NAMES.length;
+  const totalFieldMatches = readableScores.reduce(
     (sum, s) => sum + SCORED_FIELD_NAMES.filter((name) => s.fieldMatches[name]).length,
     0,
   );
@@ -180,11 +194,23 @@ export function aggregateScores(scores: EvalScore[]): EvalReport {
 
   const flagRate = documentCount === 0 ? 0 : scores.filter((s) => s.status !== "Ok").length / documentCount;
 
+  const unreadableCaptures = scores.filter((s) => s.defect === "degraded_capture");
+  const unreadableCaptureRejectedCount = unreadableCaptures.filter((s) => s.status === "Failed").length;
+  // Vacuously 1 when no Document in this run has a degraded_capture defect - there is nothing
+  // to correctly reject, so this is never read as "rejection worked" on its own; pair it with
+  // unreadableCaptureCount when reporting.
+  const unreadableCaptureRejectionRate =
+    unreadableCaptures.length === 0 ? 1 : unreadableCaptureRejectedCount / unreadableCaptures.length;
+
   return {
     documentCount,
+    readableDocumentCount,
     fieldAccuracy,
     overallFieldAccuracy: totalFieldChecks === 0 ? 0 : totalFieldMatches / totalFieldChecks,
     mismatchDetectionRate,
     flagRate,
+    unreadableCaptureCount: unreadableCaptures.length,
+    unreadableCaptureRejectedCount,
+    unreadableCaptureRejectionRate,
   };
 }
