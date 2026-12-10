@@ -52,27 +52,30 @@
 /* Percentages of the fixed table width - Document and Vendor get the largest shares, so
    they're the ones that give up the most absolute space first as the table is squeezed. */
 .colDocument {
-  width: 14%;
+  width: 13%;
 }
 
 .colVendor {
-  width: 17%;
+  width: 15%;
 }
 
 .colStatus {
-  width: 9%;
+  width: 8%;
 }
 
 .colInvoiceNumber {
-  width: 11%;
+  width: 10%;
 }
 
+/* Wide enough to hold a full "YYYY-MM-DD" date and a 3-letter currency code
+   without ever ellipsizing - the space comes from Flags and Actions below,
+   which are empty for most rows. */
 .colDate {
-  width: 9%;
+  width: 13%;
 }
 
 .colCurrency {
-  width: 6%;
+  width: 7%;
 }
 
 .colLineItems {
@@ -84,11 +87,11 @@
 }
 
 .colFlags {
-  width: 11%;
+  width: 8%;
 }
 
 .colActions {
-  width: 6%;
+  width: 9%;
 }
 
 .documentName {
