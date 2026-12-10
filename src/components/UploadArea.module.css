@@ -10,16 +10,23 @@
   background: #fafbfc;
   text-align: center;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .dropzone:hover {
   border-color: #1a56db;
 }
 
+.dropzone:focus-visible {
+  border-color: #1a56db;
+}
+
 .dragging {
   border-color: #1a56db;
   background: #eef3ff;
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(26, 86, 219, 0.25);
 }
 
 .title {
@@ -46,6 +53,11 @@
 
 .browseButton:hover {
   background: #15459f;
+}
+
+.browseButton:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .visuallyHidden {
