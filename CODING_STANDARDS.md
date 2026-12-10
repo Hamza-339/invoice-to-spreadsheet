@@ -38,6 +38,10 @@ A 2xx response can still carry an empty or wrong body (a stale cache entry, a pr
 
 `npm run lint` fails on a genuinely new use of a term `GLOSSARY.md` lists under `_Avoid_` (`scripts/check-glossary-avoid.mjs`). When it fires: rename to the glossary's preferred term unless the match is a legitimate exception (a real Web API name, or ordinary English unrelated to the domain sense being avoided) - in that case regenerate `scripts/glossary-avoid-baseline.json` via `node scripts/check-glossary-avoid.mjs --write-baseline` and review the diff, since that command also re-baselines every other current match, not just the new one.
 
+## Verify security tooling with a positive control
+
+A dependency's own deprecation notice can be wrong for this repo's purposes: `secretlint`'s `@secretlint/secretlint-rule-preset-recommend` package says "Built into secretlint v14 and later, remove this package" - but removing it makes the preset resolve to zero rules, and `secretlint` exits 0 (silently scanning nothing) rather than erroring. Keep that package an explicit `devDependency` regardless of the notice. More generally: any change to a security-scanning dependency (secretlint, a lint rule, a CI gate) needs a positive-control test in the same PR - confirm the check still fails on a known-bad input - not just a clean pass on the current repo. A guardrail that only ever shows green cannot be told apart from one that stopped running.
+
 ## Testing
 
 Component tests assert on raw DOM properties (e.g. `button.disabled`, `input.value`), not `@testing-library/jest-dom` matchers (`toBeDisabled`) — this repo doesn't depend on jest-dom.
