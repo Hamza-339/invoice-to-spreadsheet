@@ -100,7 +100,11 @@ function findMatches(avoidTerms, files) {
 }
 
 function fingerprint(finding) {
-  return `${finding.file}::${finding.term.toLowerCase()}::${finding.lineText}`;
+  // Strip trailing list/statement punctuation so an edit to a *different* line in the same
+  // array or argument list - which can add or remove a trailing comma/semicolon on this one -
+  // doesn't invalidate an otherwise-unchanged baselined match.
+  const normalizedLineText = finding.lineText.replace(/[,;]+$/, "");
+  return `${finding.file}::${finding.term.toLowerCase()}::${normalizedLineText}`;
 }
 
 function loadBaseline() {
