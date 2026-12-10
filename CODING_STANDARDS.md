@@ -30,6 +30,10 @@ When a diff contradicts a claim in an ADR or this file, update that doc in the s
 
 A 2xx response can still carry an empty or wrong body (a stale cache entry, a proxy or browser extension that strips the payload, a truncated transfer). Before forwarding fetched bytes to another endpoint or parser, check the content itself (e.g. a magic-byte header), not just `response.ok`.
 
+## Glossary vocabulary
+
+`npm run lint` fails on a genuinely new use of a term `GLOSSARY.md` lists under `_Avoid_` (`scripts/check-glossary-avoid.mjs`). When it fires: rename to the glossary's preferred term unless the match is a legitimate exception (a real Web API name, or ordinary English unrelated to the domain sense being avoided) - in that case regenerate `scripts/glossary-avoid-baseline.json` via `node scripts/check-glossary-avoid.mjs --write-baseline` and review the diff, since that command also re-baselines every other current match, not just the new one.
+
 ## Testing
 
 Component tests assert on raw DOM properties (e.g. `button.disabled`, `input.value`), not `@testing-library/jest-dom` matchers (`toBeDisabled`) — this repo doesn't depend on jest-dom.
