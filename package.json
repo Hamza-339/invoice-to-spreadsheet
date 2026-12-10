@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint && node scripts/check-glossary-avoid.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval": "node --env-file=.env --import tsx eval/runEval.ts"

@@ -321,8 +321,16 @@ function fileNameFor(document) {
   return `${String(document.index).padStart(2, "0")}-${slug}${suffix}.${extension}`;
 }
 
+// pdf-lib stamps the current wall-clock time into a new PDF's CreationDate/ModDate by
+// default, so regenerating this set with no real content change would still produce a
+// binary diff across every PDF. Fixing both to a constant keeps reruns of this script
+// diff-silent unless an invoice's actual data changed.
+const FIXED_PDF_DATE = new Date("2026-01-01T00:00:00Z");
+
 async function renderInvoicePdf(document) {
   const pdf = await PDFDocument.create();
+  pdf.setCreationDate(FIXED_PDF_DATE);
+  pdf.setModificationDate(FIXED_PDF_DATE);
   const page = pdf.addPage([612, 792]);
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
