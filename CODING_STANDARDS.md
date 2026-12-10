@@ -22,6 +22,10 @@ Whether a Field gets Flagged is decided entirely by fixed code rules, never a mo
 
 Any normalization `reconcile.ts` applies to a raw Field (e.g. discount's sign - the model sometimes reports it as a negative number, normalized to a positive deduction) must not be silently skipped by another consumer re-parsing that same Field. Before adding a second parser over a raw Field, check `reconcile.ts` for an existing normalization and reuse or match it.
 
+## Slow routes need maxDuration
+
+Any API route that calls an external model (Haiku vision, etc.) must set `export const maxDuration` above Vercel Hobby's 10s default. Missing this causes the function to be killed mid-request on a real invoice.
+
 ## Docs must track the code they describe
 
 When a diff contradicts a claim in an ADR or this file, update that doc in the same PR. A stale ADR is a worse reference than no ADR.
