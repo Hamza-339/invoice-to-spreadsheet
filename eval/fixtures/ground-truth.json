@@ -1,0 +1,974 @@
+[
+  {
+    "fileName": "00-northwind-office-supplies.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Northwind Office Supplies",
+      "invoiceNumber": "INV-2000",
+      "date": "2026-01-01",
+      "currency": "$",
+      "lineItems": [
+        {
+          "description": "A4 copy paper, 5 reams",
+          "amountCents": 4250
+        }
+      ],
+      "subtotalCents": 4250,
+      "discountCents": 213,
+      "shippingCents": 695,
+      "taxCents": 340,
+      "totalCents": 5072
+    }
+  },
+  {
+    "fileName": "01-blue-harbor-cafe.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Blue Harbor Cafe",
+      "invoiceNumber": "INV-2001",
+      "date": "2026-02-02",
+      "currency": "USD",
+      "lineItems": [
+        {
+          "description": "Desk organizer set",
+          "amountCents": 2150
+        },
+        {
+          "description": "Catering platter, assorted sandwiches",
+          "amountCents": 6500
+        }
+      ],
+      "subtotalCents": 8650,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 8650
+    }
+  },
+  {
+    "fileName": "02-lighthouse-consulting-llc.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Lighthouse Consulting LLC",
+      "invoiceNumber": "INV-2002",
+      "date": "2026-03-03",
+      "currency": "EUR",
+      "lineItems": [
+        {
+          "description": "Coffee urn, 50-cup",
+          "amountCents": 3200
+        },
+        {
+          "description": "Website accessibility audit, 12 hours",
+          "amountCents": 180000
+        },
+        {
+          "description": "Lawn mowing, monthly plan",
+          "amountCents": 12000
+        }
+      ],
+      "subtotalCents": 195200,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 15616,
+      "totalCents": 210816
+    }
+  },
+  {
+    "fileName": "03-fernwood-landscaping.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Fernwood Landscaping",
+      "invoiceNumber": "INV-2003",
+      "date": "2026-04-04",
+      "currency": "£",
+      "lineItems": [
+        {
+          "description": "Lawn mowing, monthly plan",
+          "amountCents": 12000
+        }
+      ],
+      "subtotalCents": 12000,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 12000
+    }
+  },
+  {
+    "fileName": "04-cobalt-print-copy.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Cobalt Print & Copy",
+      "invoiceNumber": "INV-2004",
+      "date": "2026-05-05",
+      "currency": "GBP",
+      "lineItems": [
+        {
+          "description": "Business card printing, 500 count",
+          "amountCents": 3800
+        },
+        {
+          "description": "Banner printing, 4x8 ft",
+          "amountCents": 7200
+        }
+      ],
+      "subtotalCents": 11000,
+      "discountCents": 0,
+      "shippingCents": 695,
+      "taxCents": 880,
+      "totalCents": 12575
+    }
+  },
+  {
+    "fileName": "05-driftwood-hardware.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Driftwood Hardware",
+      "invoiceNumber": "INV-2005",
+      "date": "2026-06-06",
+      "currency": "€",
+      "lineItems": [
+        {
+          "description": "Cordless drill kit",
+          "amountCents": 15900
+        },
+        {
+          "description": "Box of wood screws, assorted",
+          "amountCents": 1450
+        },
+        {
+          "description": "Sourdough loaf, 20 count",
+          "amountCents": 9000
+        }
+      ],
+      "subtotalCents": 26350,
+      "discountCents": 1318,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 25032
+    }
+  },
+  {
+    "fileName": "06-sunrise-bakery-co.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Sunrise Bakery Co.",
+      "invoiceNumber": "INV-2006",
+      "date": "2026-07-07",
+      "currency": "$",
+      "lineItems": [
+        {
+          "description": "Sourdough loaf, 20 count",
+          "amountCents": 9000
+        }
+      ],
+      "subtotalCents": 9000,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 720,
+      "totalCents": 9720
+    }
+  },
+  {
+    "fileName": "07-juniper-legal-services.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Juniper Legal Services",
+      "invoiceNumber": "INV-2007",
+      "date": "2026-08-08",
+      "currency": "USD",
+      "lineItems": [
+        {
+          "description": "Contract review, 3 hours",
+          "amountCents": 45000
+        },
+        {
+          "description": "Trademark filing assistance",
+          "amountCents": 32000
+        }
+      ],
+      "subtotalCents": 77000,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 77000
+    }
+  },
+  {
+    "fileName": "08-harborline-freight.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Harborline Freight",
+      "invoiceNumber": "INV-2008",
+      "date": "2026-09-09",
+      "currency": "EUR",
+      "lineItems": [
+        {
+          "description": "Freight, 2 pallets, regional",
+          "amountCents": 28900
+        },
+        {
+          "description": "Fuel surcharge",
+          "amountCents": 1900
+        },
+        {
+          "description": "Logo design package",
+          "amountCents": 65000
+        }
+      ],
+      "subtotalCents": 95800,
+      "discountCents": 0,
+      "shippingCents": 695,
+      "taxCents": 7664,
+      "totalCents": 104159
+    }
+  },
+  {
+    "fileName": "09-maple-co-design-studio.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Maple & Co. Design Studio",
+      "invoiceNumber": "INV-2009",
+      "date": "2026-10-10",
+      "currency": "£",
+      "lineItems": [
+        {
+          "description": "Logo design package",
+          "amountCents": 65000
+        }
+      ],
+      "subtotalCents": 65000,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 65000
+    }
+  },
+  {
+    "fileName": "10-red-kite-courier.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Red Kite Courier",
+      "invoiceNumber": "INV-2010",
+      "date": "2026-11-11",
+      "currency": "GBP",
+      "lineItems": [
+        {
+          "description": "Same-day courier, downtown",
+          "amountCents": 2400
+        },
+        {
+          "description": "Package insurance",
+          "amountCents": 800
+        }
+      ],
+      "subtotalCents": 3200,
+      "discountCents": 160,
+      "shippingCents": 0,
+      "taxCents": 256,
+      "totalCents": 3296
+    }
+  },
+  {
+    "fileName": "11-thistle-grove-nursery.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Thistle Grove Nursery",
+      "invoiceNumber": "INV-2011",
+      "date": "2026-12-12",
+      "currency": "€",
+      "lineItems": [
+        {
+          "description": "Potted maple sapling",
+          "amountCents": 5400
+        },
+        {
+          "description": "Garden soil, 3 bags",
+          "amountCents": 2700
+        },
+        {
+          "description": "Firewall configuration review",
+          "amountCents": 52000
+        }
+      ],
+      "subtotalCents": 60100,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 60100
+    }
+  },
+  {
+    "fileName": "12-anchor-point-it-services.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Anchor Point IT Services",
+      "invoiceNumber": "INV-2012",
+      "date": "2026-01-13",
+      "currency": "$",
+      "lineItems": [
+        {
+          "description": "Firewall configuration review",
+          "amountCents": 52000
+        }
+      ],
+      "subtotalCents": 52000,
+      "discountCents": 0,
+      "shippingCents": 695,
+      "taxCents": 4160,
+      "totalCents": 56855
+    }
+  },
+  {
+    "fileName": "13-willowbrook-catering.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Willowbrook Catering",
+      "invoiceNumber": "INV-2013",
+      "date": "2026-02-14",
+      "currency": "USD",
+      "lineItems": [
+        {
+          "description": "Wedding catering, 80 guests",
+          "amountCents": 240000
+        },
+        {
+          "description": "Linen rental",
+          "amountCents": 18000
+        }
+      ],
+      "subtotalCents": 258000,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 258000
+    }
+  },
+  {
+    "fileName": "14-granite-peak-construction-supply.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Granite Peak Construction Supply",
+      "invoiceNumber": "INV-2014",
+      "date": "2026-03-15",
+      "currency": "EUR",
+      "lineItems": [
+        {
+          "description": "Concrete mix, 20 bags",
+          "amountCents": 16000
+        },
+        {
+          "description": "Rebar, 10 ft lengths (x12)",
+          "amountCents": 9600
+        },
+        {
+          "description": "Used hardcover novel",
+          "amountCents": 1200
+        }
+      ],
+      "subtotalCents": 26800,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 2144,
+      "totalCents": 28944
+    }
+  },
+  {
+    "fileName": "15-cedar-lane-bookshop.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Cedar Lane Bookshop",
+      "invoiceNumber": "INV-2015",
+      "date": "2026-04-16",
+      "currency": "£",
+      "lineItems": [
+        {
+          "description": "Used hardcover novel",
+          "amountCents": 1200
+        }
+      ],
+      "subtotalCents": 1200,
+      "discountCents": 60,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 1140
+    }
+  },
+  {
+    "fileName": "16-amber-fields-farm-market.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Amber Fields Farm Market",
+      "invoiceNumber": "INV-2016",
+      "date": "2026-05-17",
+      "currency": "GBP",
+      "lineItems": [
+        {
+          "description": "Farm box, seasonal produce",
+          "amountCents": 4100
+        },
+        {
+          "description": "Honey jar, 16 oz",
+          "amountCents": 1100
+        }
+      ],
+      "subtotalCents": 5200,
+      "discountCents": 0,
+      "shippingCents": 695,
+      "taxCents": 416,
+      "totalCents": 6311
+    }
+  },
+  {
+    "fileName": "17-stonegate-auto-repair.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Stonegate Auto Repair",
+      "invoiceNumber": "INV-2017",
+      "date": "2026-06-18",
+      "currency": "€",
+      "lineItems": [
+        {
+          "description": "Brake pad replacement, front",
+          "amountCents": 14500
+        },
+        {
+          "description": "Oil change, synthetic",
+          "amountCents": 7900
+        },
+        {
+          "description": "A4 copy paper, 5 reams",
+          "amountCents": 4250
+        }
+      ],
+      "subtotalCents": 26650,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 26650
+    }
+  },
+  {
+    "fileName": "18-northwind-office-supplies.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Northwind Office Supplies",
+      "invoiceNumber": "INV-2018",
+      "date": "2026-07-19",
+      "currency": "$",
+      "lineItems": [
+        {
+          "description": "A4 copy paper, 5 reams",
+          "amountCents": 4250
+        }
+      ],
+      "subtotalCents": 4250,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 340,
+      "totalCents": 4590
+    }
+  },
+  {
+    "fileName": "19-blue-harbor-cafe.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Blue Harbor Cafe",
+      "invoiceNumber": "INV-2019",
+      "date": "2026-08-20",
+      "currency": "USD",
+      "lineItems": [
+        {
+          "description": "Desk organizer set",
+          "amountCents": 2150
+        },
+        {
+          "description": "Catering platter, assorted sandwiches",
+          "amountCents": 6500
+        }
+      ],
+      "subtotalCents": 8650,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 8650
+    }
+  },
+  {
+    "fileName": "20-lighthouse-consulting-llc.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Lighthouse Consulting LLC",
+      "invoiceNumber": "INV-2020",
+      "date": "2026-09-21",
+      "currency": "EUR",
+      "lineItems": [
+        {
+          "description": "Coffee urn, 50-cup",
+          "amountCents": 3200
+        },
+        {
+          "description": "Website accessibility audit, 12 hours",
+          "amountCents": 180000
+        },
+        {
+          "description": "Lawn mowing, monthly plan",
+          "amountCents": 12000
+        }
+      ],
+      "subtotalCents": 195200,
+      "discountCents": 9760,
+      "shippingCents": 695,
+      "taxCents": 15616,
+      "totalCents": 201751
+    }
+  },
+  {
+    "fileName": "21-fernwood-landscaping.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Fernwood Landscaping",
+      "invoiceNumber": "INV-2021",
+      "date": "2026-10-22",
+      "currency": "£",
+      "lineItems": [
+        {
+          "description": "Lawn mowing, monthly plan",
+          "amountCents": 12000
+        }
+      ],
+      "subtotalCents": 12000,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 12000
+    }
+  },
+  {
+    "fileName": "22-cobalt-print-copy.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Cobalt Print & Copy",
+      "invoiceNumber": "INV-2022",
+      "date": "2026-11-23",
+      "currency": "GBP",
+      "lineItems": [
+        {
+          "description": "Business card printing, 500 count",
+          "amountCents": 3800
+        },
+        {
+          "description": "Banner printing, 4x8 ft",
+          "amountCents": 7200
+        }
+      ],
+      "subtotalCents": 11000,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 880,
+      "totalCents": 11880
+    }
+  },
+  {
+    "fileName": "23-driftwood-hardware.pdf",
+    "mimeType": "application/pdf",
+    "defect": "none",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Driftwood Hardware",
+      "invoiceNumber": "INV-2023",
+      "date": "2026-12-24",
+      "currency": "€",
+      "lineItems": [
+        {
+          "description": "Cordless drill kit",
+          "amountCents": 15900
+        },
+        {
+          "description": "Box of wood screws, assorted",
+          "amountCents": 1450
+        },
+        {
+          "description": "Sourdough loaf, 20 count",
+          "amountCents": 9000
+        }
+      ],
+      "subtotalCents": 26350,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 26350
+    }
+  },
+  {
+    "fileName": "24-sunrise-bakery-co-wrong-total.pdf",
+    "mimeType": "application/pdf",
+    "defect": "wrong_total",
+    "expectedMismatchFlagReason": "total_mismatch",
+    "fields": {
+      "vendor": "Sunrise Bakery Co.",
+      "invoiceNumber": "INV-2024",
+      "date": "2026-01-25",
+      "currency": "$",
+      "lineItems": [
+        {
+          "description": "Sourdough loaf, 20 count",
+          "amountCents": 9000
+        }
+      ],
+      "subtotalCents": 9000,
+      "discountCents": 0,
+      "shippingCents": 695,
+      "taxCents": 720,
+      "totalCents": 11915
+    }
+  },
+  {
+    "fileName": "25-juniper-legal-services-wrong-total.pdf",
+    "mimeType": "application/pdf",
+    "defect": "wrong_total",
+    "expectedMismatchFlagReason": "total_mismatch",
+    "fields": {
+      "vendor": "Juniper Legal Services",
+      "invoiceNumber": "INV-2025",
+      "date": "2026-02-26",
+      "currency": "USD",
+      "lineItems": [
+        {
+          "description": "Contract review, 3 hours",
+          "amountCents": 45000
+        },
+        {
+          "description": "Trademark filing assistance",
+          "amountCents": 32000
+        }
+      ],
+      "subtotalCents": 77000,
+      "discountCents": 3850,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 74650
+    }
+  },
+  {
+    "fileName": "26-harborline-freight-wrong-total.pdf",
+    "mimeType": "application/pdf",
+    "defect": "wrong_total",
+    "expectedMismatchFlagReason": "total_mismatch",
+    "fields": {
+      "vendor": "Harborline Freight",
+      "invoiceNumber": "INV-2026",
+      "date": "2026-03-27",
+      "currency": "EUR",
+      "lineItems": [
+        {
+          "description": "Freight, 2 pallets, regional",
+          "amountCents": 28900
+        },
+        {
+          "description": "Fuel surcharge",
+          "amountCents": 1900
+        },
+        {
+          "description": "Logo design package",
+          "amountCents": 65000
+        }
+      ],
+      "subtotalCents": 95800,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 7664,
+      "totalCents": 104964
+    }
+  },
+  {
+    "fileName": "27-maple-co-design-studio-lineitems-dont-add-up.pdf",
+    "mimeType": "application/pdf",
+    "defect": "lineitems_dont_add_up",
+    "expectedMismatchFlagReason": "subtotal_mismatch",
+    "fields": {
+      "vendor": "Maple & Co. Design Studio",
+      "invoiceNumber": "INV-2027",
+      "date": "2026-04-01",
+      "currency": "£",
+      "lineItems": [
+        {
+          "description": "Logo design package",
+          "amountCents": 65000
+        }
+      ],
+      "subtotalCents": 67000,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 67000
+    }
+  },
+  {
+    "fileName": "28-red-kite-courier-lineitems-dont-add-up.pdf",
+    "mimeType": "application/pdf",
+    "defect": "lineitems_dont_add_up",
+    "expectedMismatchFlagReason": "subtotal_mismatch",
+    "fields": {
+      "vendor": "Red Kite Courier",
+      "invoiceNumber": "INV-2028",
+      "date": "2026-05-02",
+      "currency": "GBP",
+      "lineItems": [
+        {
+          "description": "Same-day courier, downtown",
+          "amountCents": 2400
+        },
+        {
+          "description": "Package insurance",
+          "amountCents": 800
+        }
+      ],
+      "subtotalCents": 5200,
+      "discountCents": 0,
+      "shippingCents": 695,
+      "taxCents": 256,
+      "totalCents": 6151
+    }
+  },
+  {
+    "fileName": "29-thistle-grove-nursery-lineitems-dont-add-up.pdf",
+    "mimeType": "application/pdf",
+    "defect": "lineitems_dont_add_up",
+    "expectedMismatchFlagReason": "subtotal_mismatch",
+    "fields": {
+      "vendor": "Thistle Grove Nursery",
+      "invoiceNumber": "INV-2029",
+      "date": "2026-06-03",
+      "currency": "€",
+      "lineItems": [
+        {
+          "description": "Potted maple sapling",
+          "amountCents": 5400
+        },
+        {
+          "description": "Garden soil, 3 bags",
+          "amountCents": 2700
+        },
+        {
+          "description": "Firewall configuration review",
+          "amountCents": 52000
+        }
+      ],
+      "subtotalCents": 62100,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 62100
+    }
+  },
+  {
+    "fileName": "30-anchor-point-it-services-missing-tax.pdf",
+    "mimeType": "application/pdf",
+    "defect": "missing_tax",
+    "expectedMismatchFlagReason": "total_mismatch",
+    "fields": {
+      "vendor": "Anchor Point IT Services",
+      "invoiceNumber": "INV-2030",
+      "date": "2026-07-04",
+      "currency": "$",
+      "lineItems": [
+        {
+          "description": "Firewall configuration review",
+          "amountCents": 52000
+        }
+      ],
+      "subtotalCents": 52000,
+      "discountCents": 2600,
+      "shippingCents": 0,
+      "taxCents": 4160,
+      "totalCents": 49400
+    }
+  },
+  {
+    "fileName": "31-willowbrook-catering-missing-tax.pdf",
+    "mimeType": "application/pdf",
+    "defect": "missing_tax",
+    "expectedMismatchFlagReason": "total_mismatch",
+    "fields": {
+      "vendor": "Willowbrook Catering",
+      "invoiceNumber": "INV-2031",
+      "date": "2026-08-05",
+      "currency": "USD",
+      "lineItems": [
+        {
+          "description": "Wedding catering, 80 guests",
+          "amountCents": 240000
+        },
+        {
+          "description": "Linen rental",
+          "amountCents": 18000
+        }
+      ],
+      "subtotalCents": 258000,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 20640,
+      "totalCents": 258000
+    }
+  },
+  {
+    "fileName": "32-granite-peak-construction-supply-missing-tax.pdf",
+    "mimeType": "application/pdf",
+    "defect": "missing_tax",
+    "expectedMismatchFlagReason": "total_mismatch",
+    "fields": {
+      "vendor": "Granite Peak Construction Supply",
+      "invoiceNumber": "INV-2032",
+      "date": "2026-09-06",
+      "currency": "EUR",
+      "lineItems": [
+        {
+          "description": "Concrete mix, 20 bags",
+          "amountCents": 16000
+        },
+        {
+          "description": "Rebar, 10 ft lengths (x12)",
+          "amountCents": 9600
+        },
+        {
+          "description": "Used hardcover novel",
+          "amountCents": 1200
+        }
+      ],
+      "subtotalCents": 26800,
+      "discountCents": 0,
+      "shippingCents": 695,
+      "taxCents": 2144,
+      "totalCents": 27495
+    }
+  },
+  {
+    "fileName": "33-cedar-lane-bookshop-degraded-capture.png",
+    "mimeType": "image/png",
+    "defect": "degraded_capture",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Cedar Lane Bookshop",
+      "invoiceNumber": "INV-2033",
+      "date": "2026-10-07",
+      "currency": "£",
+      "lineItems": [
+        {
+          "description": "Used hardcover novel",
+          "amountCents": 1200
+        }
+      ],
+      "subtotalCents": 1200,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 1200
+    }
+  },
+  {
+    "fileName": "34-amber-fields-farm-market-degraded-capture.png",
+    "mimeType": "image/png",
+    "defect": "degraded_capture",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Amber Fields Farm Market",
+      "invoiceNumber": "INV-2034",
+      "date": "2026-11-08",
+      "currency": "GBP",
+      "lineItems": [
+        {
+          "description": "Farm box, seasonal produce",
+          "amountCents": 4100
+        },
+        {
+          "description": "Honey jar, 16 oz",
+          "amountCents": 1100
+        }
+      ],
+      "subtotalCents": 5200,
+      "discountCents": 0,
+      "shippingCents": 0,
+      "taxCents": 416,
+      "totalCents": 5616
+    }
+  },
+  {
+    "fileName": "35-stonegate-auto-repair-degraded-capture.png",
+    "mimeType": "image/png",
+    "defect": "degraded_capture",
+    "expectedMismatchFlagReason": null,
+    "fields": {
+      "vendor": "Stonegate Auto Repair",
+      "invoiceNumber": "INV-2035",
+      "date": "2026-12-09",
+      "currency": "€",
+      "lineItems": [
+        {
+          "description": "Brake pad replacement, front",
+          "amountCents": 14500
+        },
+        {
+          "description": "Oil change, synthetic",
+          "amountCents": 7900
+        },
+        {
+          "description": "A4 copy paper, 5 reams",
+          "amountCents": 4250
+        }
+      ],
+      "subtotalCents": 26650,
+      "discountCents": 1333,
+      "shippingCents": 0,
+      "taxCents": 0,
+      "totalCents": 25317
+    }
+  }
+]
