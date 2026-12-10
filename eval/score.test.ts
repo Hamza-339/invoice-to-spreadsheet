@@ -181,8 +181,9 @@ describe("aggregateScores", () => {
     const report = aggregateScores([perfect, failed, detectedMismatch]);
 
     expect(report.documentCount).toBe(3);
-    expect(report.fieldAccuracy.vendor).toBeCloseTo(2 / 3);
-    expect(report.overallFieldAccuracy).toBeCloseTo((9 + 0 + 9) / (3 * 9));
+    expect(report.readableDocumentCount).toBe(2);
+    expect(report.fieldAccuracy.vendor).toBe(1);
+    expect(report.overallFieldAccuracy).toBeCloseTo((9 + 9) / (2 * 9));
     expect(report.mismatchDetectionRate).toBe(1);
     expect(report.flagRate).toBeCloseTo(2 / 3);
   });
@@ -193,11 +194,53 @@ describe("aggregateScores", () => {
     expect(report.mismatchDetectionRate).toBe(1);
   });
 
+  it("reports an unreadableCaptureRejectionRate of 1 when no Document has a degraded_capture defect", () => {
+    const report = aggregateScores([scoreDocument(groundTruth(), matchingOutcome())]);
+
+    expect(report.unreadableCaptureCount).toBe(0);
+    expect(report.unreadableCaptureRejectionRate).toBe(1);
+  });
+
+  it("excludes a correctly-rejected degraded_capture Document from the field accuracy denominator", () => {
+    const perfect = scoreDocument(groundTruth(), matchingOutcome());
+
+    const rejectedUnreadable = scoreDocument(
+      groundTruth({ fileName: "02-degraded.pdf", defect: "degraded_capture" }),
+      { status: "Failed", fields: null, flags: [] },
+    );
+
+    const report = aggregateScores([perfect, rejectedUnreadable]);
+
+    expect(report.documentCount).toBe(2);
+    expect(report.readableDocumentCount).toBe(1);
+    expect(report.fieldAccuracy.vendor).toBe(1);
+    expect(report.overallFieldAccuracy).toBe(1);
+    expect(report.unreadableCaptureCount).toBe(1);
+    expect(report.unreadableCaptureRejectedCount).toBe(1);
+    expect(report.unreadableCaptureRejectionRate).toBe(1);
+  });
+
+  it("includes a degraded_capture Document that resolved to Ok in the field accuracy denominator, but not as a rejection", () => {
+    const misreadUnreadable = scoreDocument(
+      groundTruth({ fileName: "02-degraded.pdf", defect: "degraded_capture" }),
+      matchingOutcome(),
+    );
+
+    const report = aggregateScores([misreadUnreadable]);
+
+    expect(report.readableDocumentCount).toBe(1);
+    expect(report.fieldAccuracy.vendor).toBe(1);
+    expect(report.unreadableCaptureCount).toBe(1);
+    expect(report.unreadableCaptureRejectedCount).toBe(0);
+    expect(report.unreadableCaptureRejectionRate).toBe(0);
+  });
+
   it("returns zeroed rates for an empty set of scores", () => {
     const report = aggregateScores([]);
 
     expect(report).toEqual({
       documentCount: 0,
+      readableDocumentCount: 0,
       fieldAccuracy: {
         vendor: 0,
         invoiceNumber: 0,
@@ -212,6 +255,9 @@ describe("aggregateScores", () => {
       overallFieldAccuracy: 0,
       mismatchDetectionRate: 1,
       flagRate: 0,
+      unreadableCaptureCount: 0,
+      unreadableCaptureRejectedCount: 0,
+      unreadableCaptureRejectionRate: 1,
     });
   });
 });

@@ -34,15 +34,17 @@ npm run eval -- --limit=5
 
 ## Reading the numbers
 
-- **Field accuracy** - the fraction of fields across all Documents that match ground truth,
-  overall and per field.
+- **Field accuracy** - the fraction of fields that match ground truth, overall and per field,
+  computed only over readable Documents (any Document that resolved to `Failed` is excluded
+  from the denominator - a Failed Document correctly produced no Fields, which is unreadable-
+  capture handling working as intended, not a field miss).
 - **Mismatch detection rate** - of the Documents with an injected arithmetic defect (wrong total,
   line items don't add up, missing tax), the fraction where the expected Reconciliation Check
   flag was actually raised. Reads as `1` (vacuously) if no Document in the run has an injected
   defect - e.g. during a `--limit` smoke run over only clean Documents.
 - **Flag rate** - the fraction of all Documents that resolved as `Flagged` or `Failed`, not just
   `Ok`. On the full set this should sit close to 12/36 (the defect Documents) unless a clean
-  Document is being flagged unexpectedly, which is itself worth investigating. The 3
-  `degraded_capture` Documents are expected to score near-0% field accuracy by design (see the
-  comment in `generate-documents.mjs`) - that's the correct outcome for an unreadable capture,
-  not a scoring bug.
+  Document is being flagged unexpectedly, which is itself worth investigating.
+- **Unreadable capture rejection rate** - of the 3 `degraded_capture` Documents (see the comment
+  in `generate-documents.mjs`), the fraction that correctly resolved to `Failed`. Reads as `1`
+  (vacuously) if no Document in the run has a `degraded_capture` defect.
