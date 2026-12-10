@@ -4,6 +4,8 @@ import { createHaikuModelClient } from "../../../domain/extraction/haikuModelCli
 import type { ModelClient } from "../../../domain/extraction/types";
 import { validateDocument } from "../../../domain/extraction/validateDocument";
 
+export const maxDuration = 60;
+
 export function createExtractHandler(modelClient: ModelClient) {
   return async function POST(request: Request) {
     const formData = await request.formData();
