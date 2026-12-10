@@ -14,7 +14,7 @@ handful of built-in sample documents without uploading anything of your own.
 
 ## How it works
 
-1. Upload up to 10 invoices or receipts.
+1. Add up to 10 invoices or receipts as a batch.
 2. Each document is read by Claude Haiku (vision) and turned into structured fields: vendor,
    date, line items, subtotal, tax, total, and so on.
 3. Deterministic code (not the model) checks that the numbers actually add up.
@@ -57,7 +57,7 @@ npm install
 npm run dev
 ```
 
-Requires an `ANTHROPIC_API_KEY` in a local `.env` file (your own Anthropic key) to actually
+Requires an `ANTHROPIC_API_KEY` in a local `.env` (your own Anthropic key) to actually
 extract documents. Open http://localhost:3000.
 
 ## Checks
