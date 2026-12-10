@@ -154,4 +154,60 @@ describe("BatchTable", () => {
 
     expect(onRetry).toHaveBeenCalledWith("b");
   });
+
+  it("shows a Line Items chip summarizing the count, collapsed by default", () => {
+    render(
+      <BatchTable batch={[flaggedDocument()]} onEditField={noop} onAcceptField={noop} onRetry={noop} />,
+    );
+
+    const chip = screen.getByRole("button", { name: "1 item" });
+    expect(chip.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("expands the Line Items panel when the chip is clicked, revealing the editable amount", () => {
+    render(
+      <BatchTable batch={[flaggedDocument()]} onEditField={noop} onAcceptField={noop} onRetry={noop} />,
+    );
+
+    const chip = screen.getByRole("button", { name: "1 item" });
+    fireEvent.click(chip);
+
+    expect(chip.getAttribute("aria-expanded")).toBe("true");
+    // Line item amount renders before the Totals section's Subtotal/Total Fields, which also
+    // happen to share this flagged Document's "10.00" value.
+    expect(screen.getAllByDisplayValue("10.00")[0]).toBeTruthy();
+  });
+
+  it("commits an edit made to a line item Field inside the expanded panel", () => {
+    const onEditField = vi.fn();
+    render(
+      <BatchTable
+        batch={[flaggedDocument()]}
+        onEditField={onEditField}
+        onAcceptField={noop}
+        onRetry={noop}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "1 item" }));
+
+    const amountInput = screen.getAllByDisplayValue("10.00")[0];
+    fireEvent.change(amountInput, { target: { value: "12.00" } });
+    fireEvent.blur(amountInput);
+
+    expect(onEditField).toHaveBeenCalledWith("a", "lineItems[0].amount", "12.00");
+  });
+
+  it("toggles the Line Items panel when the Document row itself is clicked, but not when an input inside it is clicked", () => {
+    render(
+      <BatchTable batch={[flaggedDocument()]} onEditField={noop} onAcceptField={noop} onRetry={noop} />,
+    );
+
+    const chip = screen.getByRole("button", { name: "1 item" });
+    fireEvent.click(screen.getByText("invoice.png"));
+    expect(chip.getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.click(screen.getByDisplayValue("Acme Corp"));
+    expect(chip.getAttribute("aria-expanded")).toBe("true");
+  });
 });

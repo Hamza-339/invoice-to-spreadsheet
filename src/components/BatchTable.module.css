@@ -6,9 +6,10 @@
 
 .table {
   width: 100%;
-  min-width: 60rem;
+  min-width: 46rem;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: 0.82rem;
+  table-layout: fixed;
 }
 
 .table th {
@@ -16,72 +17,216 @@
   top: 0;
   z-index: 1;
   text-align: left;
-  padding: 0.55rem 0.9rem;
+  padding: 0.5rem 0.6rem;
   background: #f5f6f8;
   font-weight: 600;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   color: #4b5563;
   white-space: nowrap;
   border-bottom: 1px solid #e3e6eb;
 }
 
 .table td {
-  padding: 0.5rem 0.9rem;
+  padding: 0.4rem 0.6rem;
   border-bottom: 1px solid #edeff2;
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .table tr:last-child td {
   border-bottom: none;
 }
 
-.table tbody tr {
+.row {
+  height: 48px;
   animation: rowIn 0.28s ease-out;
 }
 
-.table tbody tr:hover {
+.rowExpandable {
+  cursor: pointer;
+}
+
+.row:hover {
   background: #fafbfc;
 }
 
-.documentHeader {
-  min-width: 12rem;
+/* Percentages of the fixed table width - Document and Vendor get the largest shares, so
+   they're the ones that give up the most absolute space first as the table is squeezed. */
+.colDocument {
+  width: 14%;
+}
+
+.colVendor {
+  width: 17%;
+}
+
+.colStatus {
+  width: 9%;
+}
+
+.colInvoiceNumber {
+  width: 11%;
+}
+
+.colDate {
+  width: 9%;
+}
+
+.colCurrency {
+  width: 6%;
+}
+
+.colLineItems {
+  width: 9%;
+}
+
+.colTotal {
+  width: 8%;
+}
+
+.colFlags {
+  width: 11%;
+}
+
+.colActions {
+  width: 6%;
 }
 
 .documentName {
   font-weight: 600;
-  min-width: 12rem;
-  max-width: 20rem;
-  white-space: normal;
-  word-break: normal;
-  overflow-wrap: normal;
+  max-width: 16rem;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
 }
 
 .muted {
   color: #9aa3b2;
 }
 
-.lineItems {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-width: 16rem;
+.totalCell {
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.lineItem {
-  display: flex;
-  flex-wrap: wrap;
+.lineItemsChip {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.3rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #c3c9d4;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4b5563;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.lineItemsChip:hover {
+  border-color: #1a56db;
+  color: #1a56db;
+}
+
+.chipArrow {
+  display: inline-block;
+  font-size: 0.65rem;
+  transition: transform 0.15s ease;
+}
+
+.lineItemsChip[aria-expanded="true"] .chipArrow {
+  transform: rotate(90deg);
+}
+
+.flagsSummaryCell {
+  max-width: 10rem;
+}
+
+.flagsSummary {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  color: #9a5b00;
+}
+
+.flagsBadge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #fff4e0;
+  color: #9a5b00;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.expandRow td {
+  padding: 0;
+  border-bottom: none;
+}
+
+.expandCell {
+  background: #fafbfc;
+}
+
+.expandWrapper {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s ease;
+}
+
+.expandOpen {
+  grid-template-rows: 1fr;
+}
+
+.expandInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.expandOpen .expandInner {
+  padding: 1rem 1.25rem 1.25rem;
+  border-top: 1px solid #e3e6eb;
+}
+
+.expandSection + .expandSection {
+  margin-top: 1rem;
+}
+
+.expandHeading {
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6b7280;
+}
+
+.lineItemsTable {
+  width: 100%;
+  max-width: 40rem;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.lineItemsTable th {
+  position: static;
+  padding: 0.35rem 0.5rem;
+  background: transparent;
+  border-bottom: 1px solid #e3e6eb;
+}
+
+.lineItemsTable td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid #edeff2;
+}
+
+.lineItemsTable tr:last-child td {
+  border-bottom: none;
 }
 
 .totals {
@@ -89,7 +234,7 @@
   flex-direction: column;
   gap: 0.3rem;
   font-weight: 600;
-  min-width: 10rem;
+  max-width: 20rem;
 }
 
 .totalsRow {
@@ -135,7 +280,11 @@
 .editableField {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.editableFieldWide {
   min-width: 9rem;
 }
 
@@ -143,12 +292,15 @@
   min-width: 0;
   width: 100%;
   flex: 1;
-  padding: 0.3rem 0.45rem;
+  padding: 0.25rem 0.4rem;
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
   font: inherit;
   color: inherit;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -200,15 +352,42 @@
   .table td {
     border-bottom-color: #22262e;
   }
-  .table tbody tr:hover {
+  .row:hover {
     background: #171a20;
   }
   .muted,
   .empty {
     color: #6b7280;
   }
-  .flag {
+  .flag,
+  .flagsSummary,
+  .flagsBadge {
     color: #f4b63f;
+  }
+  .flagsBadge {
+    background: #3a2a05;
+  }
+  .lineItemsChip {
+    border-color: #3a4150;
+    background: #171a20;
+    color: #9aa3b2;
+  }
+  .lineItemsChip:hover {
+    border-color: #8ab4ff;
+    color: #8ab4ff;
+  }
+  .expandCell {
+    background: #171a20;
+  }
+  .expandOpen .expandInner {
+    border-top-color: #2b313c;
+  }
+  .expandHeading {
+    color: #9aa3b2;
+  }
+  .lineItemsTable th,
+  .lineItemsTable td {
+    border-bottom-color: #2b313c;
   }
   .fieldInput:hover,
   .fieldInput:focus-visible {
