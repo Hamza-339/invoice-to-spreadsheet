@@ -1,7 +1,7 @@
-// Regenerates the labelled Eval fixture set under eval/fixtures/ - the 30-50 invoice/receipt
+// Regenerates the labelled Eval document set under eval/documents/ - the 30-50 invoice/receipt
 // Documents the Eval harness (eval/runEval.ts) runs the real pipeline against, plus the
-// eval/fixtures/ground-truth.json it's scored against. Re-run with
-// `node eval/generate-fixtures.mjs` if the fixture set needs to change.
+// eval/documents/ground-truth.json it's scored against. Re-run with
+// `node eval/generate-documents.mjs` if the document set needs to change.
 //
 // Kept entirely separate from scripts/generate-sample-invoices.mjs (public/sample-invoices/,
 // used by the "Try with sample invoices" button): that set is a handful of invoices chosen
@@ -18,7 +18,7 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 // A tiny CRC32 implementation (the PNG chunk checksum) - avoids pulling in an image library
-// just to produce one deliberately-illegible fixture; every other fixture stays a pdf-lib PDF.
+// just to produce one deliberately-illegible document; every other document stays a pdf-lib PDF.
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
@@ -112,7 +112,7 @@ function renderDegradedCapturePng(seedIndex) {
   return encodeGrayscalePng(width, height, pixels);
 }
 
-const outDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures");
+const outDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "documents");
 
 const VENDORS = [
   "Northwind Office Supplies",
@@ -196,7 +196,7 @@ function buildLineItems(index, count) {
   return items;
 }
 
-function buildFixtureDefinition(index) {
+function buildDocumentDefinition(index) {
   const vendor = VENDORS[index % VENDORS.length];
   const currency = CURRENCIES[index % CURRENCIES.length];
   const lineItemCount = 1 + (index % 3);
@@ -223,7 +223,7 @@ function buildFixtureDefinition(index) {
   };
 }
 
-// Assigns a defect to each fixture index. The first 24 fixtures are clean (every field reads
+// Assigns a defect to each document index. The first 24 documents are clean (every field reads
 // cleanly and the arithmetic reconciles); the last 12 carry one deliberate, labelled defect
 // each, split evenly across the four kinds called out in issue #12 - so mismatch detection and
 // flag rate are measured against a known set of broken invoices, not just inferred from clean
@@ -236,22 +236,22 @@ function defectFor(index) {
   return "degraded_capture";
 }
 
-// Applies a defect on top of an otherwise-clean fixture definition, returning the printed
+// Applies a defect on top of an otherwise-clean document definition, returning the printed
 // (possibly wrong) subtotal/total alongside the Eval ground truth: what a correct reading of
 // the Document as printed - defect included - actually is, and which Reconciliation Check
 // mismatch (if any) that printed defect should trigger.
-function applyDefect(fixture) {
-  const { subtotalCents, discountCents, shippingCents, taxCents } = fixture;
+function applyDefect(document) {
+  const { subtotalCents, discountCents, shippingCents, taxCents } = document;
   const correctTotalCents = subtotalCents - discountCents + shippingCents + taxCents;
 
-  switch (fixture.defect) {
+  switch (document.defect) {
     case "wrong_total": {
       // Subtotal and tax/shipping/discount are all printed correctly and consistently with
       // each other - only the printed total itself is wrong, by well over the 1-cent
       // tolerance, so only a total_mismatch fires (not a subtotal_mismatch too).
       const printedTotalCents = correctTotalCents + 1500;
       return {
-        ...fixture,
+        ...document,
         printedSubtotalCents: subtotalCents,
         printedTotalCents,
         expectedMismatchFlagReason: "total_mismatch",
@@ -265,7 +265,7 @@ function applyDefect(fixture) {
       const printedSubtotalCents = subtotalCents + 2000;
       const printedTotalCents = printedSubtotalCents - discountCents + shippingCents + taxCents;
       return {
-        ...fixture,
+        ...document,
         printedSubtotalCents,
         printedTotalCents,
         expectedMismatchFlagReason: "subtotal_mismatch",
@@ -279,7 +279,7 @@ function applyDefect(fixture) {
       const effectiveTaxCents = taxCents === 0 ? Math.round(subtotalCents * 0.08) : taxCents;
       const printedTotalCents = subtotalCents - discountCents + shippingCents;
       return {
-        ...fixture,
+        ...document,
         taxCents: effectiveTaxCents,
         printedSubtotalCents: subtotalCents,
         printedTotalCents,
@@ -287,18 +287,23 @@ function applyDefect(fixture) {
       };
     }
     case "degraded_capture":
-      // Arithmetically clean - the defect is that the Document itself is hard to read, not
-      // that its numbers are wrong. No Reconciliation Check mismatch is expected; this
-      // fixture instead exercises field accuracy and flag rate on a degraded capture.
+      // Arithmetically clean - the defect is that the Document itself is unreadable, not that
+      // its numbers are wrong. No Reconciliation Check mismatch is expected here; this
+      // Document's job is to exercise flag rate (does the pipeline correctly resolve an
+      // unreadable capture to Flagged/Failed, per GLOSSARY.md's "Failed" entry) rather than
+      // mismatch detection. Ground truth still carries the true values the Document would
+      // have shown if captured cleanly - scoring near-0% field accuracy against an image that
+      // carries no recoverable signal is the CORRECT Eval outcome for this Document, not a
+      // flaw in the ground truth.
       return {
-        ...fixture,
+        ...document,
         printedSubtotalCents: subtotalCents,
         printedTotalCents: correctTotalCents,
         expectedMismatchFlagReason: null,
       };
     default:
       return {
-        ...fixture,
+        ...document,
         printedSubtotalCents: subtotalCents,
         printedTotalCents: correctTotalCents,
         expectedMismatchFlagReason: null,
@@ -306,17 +311,17 @@ function applyDefect(fixture) {
   }
 }
 
-function fileNameFor(fixture) {
-  const slug = fixture.vendor
+function fileNameFor(document) {
+  const slug = document.vendor
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
-  const suffix = fixture.defect === "none" ? "" : `-${fixture.defect.replace(/_/g, "-")}`;
-  const extension = fixture.defect === "degraded_capture" ? "png" : "pdf";
-  return `${String(fixture.index).padStart(2, "0")}-${slug}${suffix}.${extension}`;
+  const suffix = document.defect === "none" ? "" : `-${document.defect.replace(/_/g, "-")}`;
+  const extension = document.defect === "degraded_capture" ? "png" : "pdf";
+  return `${String(document.index).padStart(2, "0")}-${slug}${suffix}.${extension}`;
 }
 
-async function renderInvoicePdf(fixture) {
+async function renderInvoicePdf(document) {
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([612, 792]);
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -331,82 +336,82 @@ async function renderInvoicePdf(fixture) {
     y -= size + 8;
   }
 
-  line(fixture.vendor, { size: 20, useFont: bold });
+  line(document.vendor, { size: 20, useFont: bold });
   y -= 6;
-  line(`Invoice #${fixture.invoiceNumber}`);
-  line(`Date: ${fixture.date}`);
-  line(`Currency: ${fixture.currency}`);
+  line(`Invoice #${document.invoiceNumber}`);
+  line(`Date: ${document.date}`);
+  line(`Currency: ${document.currency}`);
   y -= 16;
 
   line("Description", { useFont: bold });
   page.drawText("Amount", { x: amountColumn, y: y + 19, size: 11, font: bold });
   y -= 8;
 
-  for (const item of fixture.lineItems) {
+  for (const item of document.lineItems) {
     page.drawText(item.description, { x: left, y, size: 11, font });
-    page.drawText(formatMoney(item.amountCents, fixture.currency), { x: amountColumn, y, size: 11, font });
+    page.drawText(formatMoney(item.amountCents, document.currency), { x: amountColumn, y, size: 11, font });
     y -= 19;
   }
 
   y -= 10;
   function totalsLine(label, cents, { useFont = font } = {}) {
     page.drawText(label, { x: 380, y, size: 11, font: useFont });
-    page.drawText(formatMoney(cents, fixture.currency), { x: amountColumn, y, size: 11, font: useFont });
+    page.drawText(formatMoney(cents, document.currency), { x: amountColumn, y, size: 11, font: useFont });
     y -= 19;
   }
 
-  totalsLine("Subtotal", fixture.printedSubtotalCents);
-  if (fixture.discountCents) totalsLine("Discount", -fixture.discountCents);
-  if (fixture.shippingCents) totalsLine("Shipping", fixture.shippingCents);
-  if (fixture.taxCents) totalsLine("Tax", fixture.taxCents);
-  totalsLine("Total", fixture.printedTotalCents, { useFont: bold });
+  totalsLine("Subtotal", document.printedSubtotalCents);
+  if (document.discountCents) totalsLine("Discount", -document.discountCents);
+  if (document.shippingCents) totalsLine("Shipping", document.shippingCents);
+  if (document.taxCents) totalsLine("Tax", document.taxCents);
+  totalsLine("Total", document.printedTotalCents, { useFont: bold });
 
   return pdf.save();
 }
 
-async function renderFixtureFile(fixture) {
-  if (fixture.defect === "degraded_capture") {
-    return renderDegradedCapturePng(fixture.index);
+async function renderDocumentFile(document) {
+  if (document.defect === "degraded_capture") {
+    return renderDegradedCapturePng(document.index);
   }
-  return renderInvoicePdf(fixture);
+  return renderInvoicePdf(document);
 }
 
-function toGroundTruth(fixture, fileName) {
+function toGroundTruth(document, fileName) {
   return {
     fileName,
-    mimeType: fixture.defect === "degraded_capture" ? "image/png" : "application/pdf",
-    defect: fixture.defect,
-    expectedMismatchFlagReason: fixture.expectedMismatchFlagReason,
+    mimeType: document.defect === "degraded_capture" ? "image/png" : "application/pdf",
+    defect: document.defect,
+    expectedMismatchFlagReason: document.expectedMismatchFlagReason,
     fields: {
-      vendor: fixture.vendor,
-      invoiceNumber: fixture.invoiceNumber,
-      date: fixture.date,
-      currency: fixture.currency,
-      lineItems: fixture.lineItems.map((item) => ({
+      vendor: document.vendor,
+      invoiceNumber: document.invoiceNumber,
+      date: document.date,
+      currency: document.currency,
+      lineItems: document.lineItems.map((item) => ({
         description: item.description,
         amountCents: item.amountCents,
       })),
-      subtotalCents: fixture.printedSubtotalCents,
-      discountCents: fixture.discountCents,
-      shippingCents: fixture.shippingCents,
-      taxCents: fixture.taxCents,
-      totalCents: fixture.printedTotalCents,
+      subtotalCents: document.printedSubtotalCents,
+      discountCents: document.discountCents,
+      shippingCents: document.shippingCents,
+      taxCents: document.taxCents,
+      totalCents: document.printedTotalCents,
     },
   };
 }
 
-const FIXTURE_COUNT = 36;
+const DOCUMENT_COUNT = 36;
 
 async function main() {
   await mkdir(outDir, { recursive: true });
 
   const groundTruths = [];
-  for (let index = 0; index < FIXTURE_COUNT; index++) {
-    const fixture = applyDefect({ ...buildFixtureDefinition(index), defect: defectFor(index) });
-    const fileName = fileNameFor(fixture);
-    const bytes = await renderFixtureFile(fixture);
+  for (let index = 0; index < DOCUMENT_COUNT; index++) {
+    const document = applyDefect({ ...buildDocumentDefinition(index), defect: defectFor(index) });
+    const fileName = fileNameFor(document);
+    const bytes = await renderDocumentFile(document);
     await writeFile(path.join(outDir, fileName), bytes);
-    groundTruths.push(toGroundTruth(fixture, fileName));
+    groundTruths.push(toGroundTruth(document, fileName));
   }
 
   await writeFile(
@@ -414,7 +419,7 @@ async function main() {
     JSON.stringify(groundTruths, null, 2) + "\n",
   );
 
-  console.log(`Wrote ${FIXTURE_COUNT} Eval fixtures and ground-truth.json to ${outDir}`);
+  console.log(`Wrote ${DOCUMENT_COUNT} Eval documents and ground-truth.json to ${outDir}`);
 }
 
 main();

@@ -2,7 +2,7 @@ import { parseCurrency } from "../src/domain/reconciliation/parseCurrency";
 import { parseMoney } from "../src/domain/reconciliation/parseMoney";
 import type { Flag, FlagReason, RawFields, Status } from "../src/domain/reconciliation/types";
 
-export interface FixtureFields {
+export interface EvalFields {
   vendor: string;
   invoiceNumber: string | null;
   date: string;
@@ -17,12 +17,12 @@ export interface FixtureFields {
 
 export type Defect = "none" | "wrong_total" | "lineitems_dont_add_up" | "missing_tax" | "degraded_capture";
 
-export interface FixtureGroundTruth {
+export interface EvalGroundTruth {
   fileName: string;
   mimeType: string;
   defect: Defect;
   expectedMismatchFlagReason: FlagReason | null;
-  fields: FixtureFields;
+  fields: EvalFields;
 }
 
 export interface ExtractionOutcomeForScoring {
@@ -45,7 +45,7 @@ export const SCORED_FIELD_NAMES = [
 
 export type ScoredFieldName = (typeof SCORED_FIELD_NAMES)[number];
 
-export interface FixtureScore {
+export interface EvalScore {
   fileName: string;
   status: Status;
   fieldMatches: Record<ScoredFieldName, boolean>;
@@ -54,7 +54,7 @@ export interface FixtureScore {
 }
 
 export interface EvalReport {
-  fixtureCount: number;
+  documentCount: number;
   fieldAccuracy: Record<ScoredFieldName, number>;
   overallFieldAccuracy: number;
   mismatchDetectionRate: number;
@@ -100,7 +100,7 @@ function requiredMoneyMatches(expectedCents: number, actual: string | null | und
   return parsed !== null && parsed === expectedCents;
 }
 
-function lineItemsSubtotalMatches(groundTruth: FixtureGroundTruth, fields: RawFields): boolean {
+function lineItemsSubtotalMatches(groundTruth: EvalGroundTruth, fields: RawFields): boolean {
   const expected = groundTruth.fields.lineItems.reduce((sum, item) => sum + item.amountCents, 0);
   const actual = fields.lineItems.reduce((sum, item) => {
     const parsed = item.amount.value == null ? null : parseMoney(item.amount.value);
@@ -109,10 +109,10 @@ function lineItemsSubtotalMatches(groundTruth: FixtureGroundTruth, fields: RawFi
   return actual === expected;
 }
 
-export function scoreFixture(
-  groundTruth: FixtureGroundTruth,
+export function scoreDocument(
+  groundTruth: EvalGroundTruth,
   outcome: ExtractionOutcomeForScoring,
-): FixtureScore {
+): EvalScore {
   const fields = outcome.fields;
 
   const fieldMatches: Record<ScoredFieldName, boolean> = fields
@@ -153,35 +153,35 @@ export function scoreFixture(
   };
 }
 
-export function aggregateScores(scores: FixtureScore[]): EvalReport {
-  const fixtureCount = scores.length;
+export function aggregateScores(scores: EvalScore[]): EvalReport {
+  const documentCount = scores.length;
 
   const fieldAccuracy = Object.fromEntries(
     SCORED_FIELD_NAMES.map((name) => [
       name,
-      fixtureCount === 0 ? 0 : scores.filter((s) => s.fieldMatches[name]).length / fixtureCount,
+      documentCount === 0 ? 0 : scores.filter((s) => s.fieldMatches[name]).length / documentCount,
     ]),
   ) as Record<ScoredFieldName, number>;
 
-  const totalFieldChecks = fixtureCount * SCORED_FIELD_NAMES.length;
+  const totalFieldChecks = documentCount * SCORED_FIELD_NAMES.length;
   const totalFieldMatches = scores.reduce(
     (sum, s) => sum + SCORED_FIELD_NAMES.filter((name) => s.fieldMatches[name]).length,
     0,
   );
 
   const withMismatchExpected = scores.filter((s) => s.mismatchExpected);
-  // Vacuously 1 when no fixture has an injected arithmetic defect - there is nothing to miss,
-  // so this is never read as "detection worked" on its own; pair it with fixtureCount / the
-  // defect breakdown when reporting.
+  // Vacuously 1 when no Document in this run has an injected arithmetic defect - there is
+  // nothing to miss, so this is never read as "detection worked" on its own; pair it with
+  // documentCount / the defect breakdown when reporting.
   const mismatchDetectionRate =
     withMismatchExpected.length === 0
       ? 1
       : withMismatchExpected.filter((s) => s.mismatchDetected).length / withMismatchExpected.length;
 
-  const flagRate = fixtureCount === 0 ? 0 : scores.filter((s) => s.status !== "Ok").length / fixtureCount;
+  const flagRate = documentCount === 0 ? 0 : scores.filter((s) => s.status !== "Ok").length / documentCount;
 
   return {
-    fixtureCount,
+    documentCount,
     fieldAccuracy,
     overallFieldAccuracy: totalFieldChecks === 0 ? 0 : totalFieldMatches / totalFieldChecks,
     mismatchDetectionRate,
