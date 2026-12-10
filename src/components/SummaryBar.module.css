@@ -1,7 +1,6 @@
 .bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
   gap: 1rem;
   padding: 0.9rem 1.25rem;
@@ -15,6 +14,11 @@
   align-items: center;
   gap: 1.5rem;
   flex-wrap: wrap;
+}
+
+.actions {
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .stat {

@@ -38,7 +38,9 @@ export function SummaryBar({ batch }: SummaryBarProps) {
         <Stat label="Flagged" value={flaggedCount} className={styles.flagged} />
         <Stat label="Failed" value={failedCount} className={styles.failed} />
       </div>
-      <ExportButtons batch={batch} />
+      <div className={styles.actions}>
+        <ExportButtons batch={batch} />
+      </div>
     </div>
   );
 }

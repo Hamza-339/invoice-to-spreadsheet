@@ -88,7 +88,7 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Document</th>
+            <th className={styles.documentHeader}>Document</th>
             <th>Status</th>
             <th>Vendor</th>
             <th>Invoice Number</th>
@@ -108,7 +108,9 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
 
             return (
               <tr key={doc.id}>
-                <td className={styles.documentName}>{doc.name}</td>
+                <td className={styles.documentName} title={doc.name}>
+                  {doc.name}
+                </td>
                 <td>
                   <StatusBadge status={doc.status} />
                 </td>
