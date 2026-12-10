@@ -37,7 +37,7 @@
   "eval/runEval.ts::error::const reason = error instanceof ModelCallError ? error.cause : error;",
   "eval/runEval.ts::error::throw new Error(`ground-truth.json references a missing Document: ${fileName}`);",
   "eval/runEval.ts::error::} catch (error) {",
-  "package.json::file::\"eval\": \"node --env-file=.env --import tsx eval/runEval.ts\"",
+  "package.json::file::\"eval\": \"node --env-file=.env --import tsx eval/runEval.ts\",",
   "package.json::file::\"write-excel-file\": \"^4.1.9\"",
   "src/app/api/extract/route.test.ts::error::error: \"The extraction service is temporarily unavailable. Please try again.\",",
   "src/app/api/extract/route.test.ts::error::error: \"Unsupported file type. Only PDF, JPG, and PNG are supported.\",",

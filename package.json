@@ -10,7 +10,12 @@
     "lint": "eslint && node scripts/check-glossary-avoid.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "eval": "node --env-file=.env --import tsx eval/runEval.ts"
+    "eval": "node --env-file=.env --import tsx eval/runEval.ts",
+    "scan:secrets": "secretlint --secretlintrc .secretlintrc.json \"**/*\"",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*": "secretlint --secretlintrc .secretlintrc.json"
   },
   "overrides": {
     "minimatch": "^11.0.12"
@@ -24,6 +29,7 @@
     "write-excel-file": "^4.1.9"
   },
   "devDependencies": {
+    "@secretlint/secretlint-rule-preset-recommend": "^13.1.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^22",
@@ -31,7 +37,10 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "husky": "^9.1.7",
     "jsdom": "^29.1.1",
+    "lint-staged": "^17.7.0",
+    "secretlint": "^14.1.0",
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5"
