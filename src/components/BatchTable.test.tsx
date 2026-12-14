@@ -125,7 +125,7 @@ describe("BatchTable", () => {
     expect(onEditField).toHaveBeenCalledWith("a", "vendor", "New Vendor");
   });
 
-  it("offers Accept only for a model-uncertain Flag, and calls onAcceptField with its field path", () => {
+  it("offers Accept only for a model-uncertain Flag inside the expanded panel, and calls onAcceptField with its field path", () => {
     const onAcceptField = vi.fn();
     render(
       <BatchTable
@@ -136,6 +136,11 @@ describe("BatchTable", () => {
       />,
     );
 
+    // Accept is not offered in the compact row - only once the Flags panel is expanded.
+    expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand to review flagged Fields" }));
+
     const acceptButtons = screen.getAllByRole("button", { name: "Accept" });
     expect(acceptButtons).toHaveLength(1);
 
@@ -144,13 +149,37 @@ describe("BatchTable", () => {
     expect(onAcceptField).toHaveBeenCalledWith("a", "vendor");
   });
 
-  it("calls onRetry when a Failed Document's Retry button is clicked", () => {
+  it("shows a narrow Flags count badge when a Document has Flags", () => {
+    render(
+      <BatchTable batch={[flaggedDocument()]} onEditField={noop} onAcceptField={noop} onRetry={noop} />,
+    );
+
+    expect(screen.getByTitle("2 flags")).toBeTruthy();
+  });
+
+  it("leaves the Flags cell empty, with no dash, for a Document with no Flags", () => {
+    const doc = flaggedDocument();
+    doc.flags = [];
+    render(<BatchTable batch={[doc]} onEditField={noop} onAcceptField={noop} onRetry={noop} />);
+
+    expect(screen.queryByTitle(/flag/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Expand to review flagged Fields" })).toBeNull();
+  });
+
+  it("offers a Retry button inside the expanded panel for a Failed Document, reachable via the Flags cell's icon button", () => {
     const onRetry = vi.fn();
     render(
       <BatchTable batch={[failedDocument()]} onEditField={noop} onAcceptField={noop} onRetry={onRetry} />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand to retry this Document" }));
+
+    const retryButton = screen.getByRole("button", { name: "Retry" });
+    expect(screen.getByText(/Could not read this Document/)).toBeTruthy();
+
+    fireEvent.click(retryButton);
 
     expect(onRetry).toHaveBeenCalledWith("b");
   });

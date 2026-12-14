@@ -6,7 +6,10 @@
 
 .table {
   width: 100%;
-  min-width: 46rem;
+  /* Sum of the fixed column widths below - keeps every column at its guaranteed minimum
+     (notably Vendor's 24-character floor) while still fitting well inside a 1366px screen
+     without the wrapper's horizontal scrollbar ever engaging. */
+  min-width: 56rem;
   border-collapse: collapse;
   font-size: 0.82rem;
   table-layout: fixed;
@@ -49,49 +52,44 @@
   background: #fafbfc;
 }
 
-/* Percentages of the fixed table width - Document and Vendor get the largest shares, so
-   they're the ones that give up the most absolute space first as the table is squeezed. */
+/* Fixed rem widths (not percentages) so each column keeps its guaranteed minimum - notably
+   Vendor's 24-character floor and Invoice Number's never-truncate guarantee - regardless of
+   how the table is squeezed. They sum to the table's min-width above. */
 .colDocument {
-  width: 13%;
+  width: 5.5rem;
 }
 
 .colVendor {
-  width: 15%;
+  width: 12.5rem;
 }
 
 .colStatus {
-  width: 8%;
+  width: 5rem;
 }
 
 .colInvoiceNumber {
-  width: 10%;
+  width: 7rem;
 }
 
-/* Wide enough to hold a full "YYYY-MM-DD" date and a 3-letter currency code
-   without ever ellipsizing - the space comes from Flags and Actions below,
-   which are empty for most rows. */
+/* Wide enough to hold a full "YYYY-MM-DD" date without ever ellipsizing. */
 .colDate {
-  width: 13%;
+  width: 6.5rem;
 }
 
 .colCurrency {
-  width: 7%;
+  width: 4rem;
 }
 
 .colLineItems {
-  width: 9%;
+  width: 5rem;
 }
 
 .colTotal {
-  width: 8%;
+  width: 5rem;
 }
 
 .colFlags {
-  width: 8%;
-}
-
-.colActions {
-  width: 9%;
+  width: 5.5rem;
 }
 
 .documentName {
@@ -142,29 +140,53 @@
   transform: rotate(90deg);
 }
 
-.flagsSummaryCell {
-  max-width: 10rem;
-}
-
-.flagsSummary {
-  display: inline-block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.78rem;
-  color: #9a5b00;
+.flagsCell {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .flagsBadge {
-  display: inline-block;
-  padding: 0.2rem 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.4rem;
   border-radius: 999px;
   background: #fff4e0;
   color: #9a5b00;
   font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
+}
+
+.flagActionButton {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  border: 1px solid #c3c9d4;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: #1a56db;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.flagActionButton:hover {
+  background: #eef3ff;
+}
+
+.errorMessage {
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  color: #9a5b00;
 }
 
 .expandRow td {
@@ -269,6 +291,10 @@
 }
 
 .flag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   font-size: 0.8rem;
   color: #9a5b00;
 }
@@ -319,6 +345,13 @@
   background: #fff8ec;
 }
 
+/* Invoice Number must always show in full - let it overflow visually rather than
+   ellipsize, instead of clipping a real invoice number. */
+.fieldInputNoTruncate {
+  overflow: visible;
+  text-overflow: clip;
+}
+
 .acceptButton,
 .retryButton {
   flex-shrink: 0;
@@ -363,12 +396,20 @@
     color: #6b7280;
   }
   .flag,
-  .flagsSummary,
-  .flagsBadge {
+  .flagsBadge,
+  .errorMessage {
     color: #f4b63f;
   }
   .flagsBadge {
     background: #3a2a05;
+  }
+  .flagActionButton {
+    border-color: #3a4150;
+    background: #171a20;
+    color: #8ab4ff;
+  }
+  .flagActionButton:hover {
+    background: #16233f;
   }
   .lineItemsChip {
     border-color: #3a4150;
