@@ -5,8 +5,14 @@ import type { Flag } from "../domain/reconciliation/types";
 import { StatusBadge } from "./StatusBadge";
 import styles from "./BatchTable.module.css";
 
-const COLUMN_COUNT = 10;
+const COLUMN_COUNT = 9;
 const TOTAL_FIELDS = ["subtotal", "discount", "shipping", "tax", "total"] as const;
+// Fields edited directly in the compact row - their Accept control (when a flag on them is
+// model-uncertain) lives in the expanded panel's Flags list instead, since the compact row has
+// no room left for it. Line item and total fields keep their own inline Accept (see
+// EditableField), so they're deliberately excluded here to avoid offering Accept twice for the
+// same flag.
+const TOP_LEVEL_FIELD_PATHS = ["vendor", "invoiceNumber", "date", "currency"];
 
 function orDash(value: string | null) {
   return value ?? <span className={styles.muted}>—</span>;
@@ -53,18 +59,30 @@ interface EditableFieldProps {
   // Set inside the expanded panel, where cells have room to spare - the compact row instead
   // lets the field shrink with its (narrower) column.
   wide?: boolean;
+  // Invoice Number must always show in full (never ellipsized) - set only on that field.
+  noTruncate?: boolean;
 }
 
 // Keyed on `value` by every call site below, so a value change committed elsewhere (Accept,
 // Retry, another edit re-reconciling this Field) remounts this component with a fresh draft
 // instead of needing an effect to resync local state with the prop.
-function EditableField({ value, highlighted, canAccept, onCommit, onAccept, wide }: EditableFieldProps) {
+function EditableField({
+  value,
+  highlighted,
+  canAccept,
+  onCommit,
+  onAccept,
+  wide,
+  noTruncate,
+}: EditableFieldProps) {
   const [draft, setDraft] = useState(value ?? "");
 
   return (
     <div className={`${styles.editableField} ${wide ? styles.editableFieldWide : ""}`}>
       <input
-        className={`${styles.fieldInput} ${highlighted ? styles.fieldInputFlagged : ""}`}
+        className={`${styles.fieldInput} ${highlighted ? styles.fieldInputFlagged : ""} ${
+          noTruncate ? styles.fieldInputNoTruncate : ""
+        }`}
         value={draft}
         title={draft || undefined}
         onChange={(event) => setDraft(event.target.value)}
@@ -124,7 +142,6 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
           <col className={styles.colLineItems} />
           <col className={styles.colTotal} />
           <col className={styles.colFlags} />
-          <col className={styles.colActions} />
         </colgroup>
         <thead>
           <tr>
@@ -137,7 +154,6 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
             <th>Line Items</th>
             <th>Total</th>
             <th>Flags</th>
-            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -145,10 +161,16 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
             const flagsFor = (fieldPath: string) => doc.flags.filter((flag) => flag.field === fieldPath);
             const isFlagged = (fieldPath: string) => flagsFor(fieldPath).length > 0;
             const canAccept = (fieldPath: string) => flagsFor(fieldPath).some(isAcceptable);
-            const isExpandable = doc.fields !== null;
+            // A Failed Document has no Fields to show, but still needs to be expandable so its
+            // error and Retry button (moved out of the removed Actions column) are reachable.
+            const isExpandable = doc.fields !== null || doc.status === "Failed";
             const isExpanded = isExpandable && expandedIds.has(doc.id);
             const lineItemCount = doc.fields?.lineItems.length ?? 0;
             const panelId = `line-items-panel-${doc.id}`;
+            // Drives the small icon-only button in the Flags cell: it's the only
+            // keyboard-reachable way to reach a Failed row's Retry (that row has no Line Items
+            // chip) or a flagged row's Accept controls, without a full Actions column.
+            const needsAction = doc.status === "Failed" || doc.flags.some(isAcceptable);
 
             return (
               <Fragment key={doc.id}>
@@ -171,7 +193,7 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
                         key={`vendor-${doc.fields.vendor.value}`}
                         value={doc.fields.vendor.value}
                         highlighted={isFlagged("vendor")}
-                        canAccept={canAccept("vendor")}
+                        canAccept={false}
                         onCommit={(value) => onEditField(doc.id, "vendor", value)}
                         onAccept={() => onAcceptField(doc.id, "vendor")}
                       />
@@ -185,9 +207,10 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
                         key={`invoiceNumber-${doc.fields.invoiceNumber?.value}`}
                         value={doc.fields.invoiceNumber?.value ?? null}
                         highlighted={isFlagged("invoiceNumber")}
-                        canAccept={canAccept("invoiceNumber")}
+                        canAccept={false}
                         onCommit={(value) => onEditField(doc.id, "invoiceNumber", value)}
                         onAccept={() => onAcceptField(doc.id, "invoiceNumber")}
+                        noTruncate
                       />
                     ) : (
                       orDash(null)
@@ -199,7 +222,7 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
                         key={`date-${doc.fields.date.value}`}
                         value={doc.fields.date.value}
                         highlighted={isFlagged("date")}
-                        canAccept={canAccept("date")}
+                        canAccept={false}
                         onCommit={(value) => onEditField(doc.id, "date", value)}
                         onAccept={() => onAcceptField(doc.id, "date")}
                       />
@@ -213,7 +236,7 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
                         key={`currency-${doc.fields.currency?.value}`}
                         value={doc.fields.currency?.value ?? null}
                         highlighted={isFlagged("currency")}
-                        canAccept={canAccept("currency")}
+                        canAccept={false}
                         onCommit={(value) => onEditField(doc.id, "currency", value)}
                         onAccept={() => onAcceptField(doc.id, "currency")}
                       />
@@ -222,7 +245,7 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
                     )}
                   </td>
                   <td>
-                    {isExpandable ? (
+                    {doc.fields ? (
                       <button
                         type="button"
                         className={styles.lineItemsChip}
@@ -245,26 +268,33 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
                   <td className={styles.totalCell}>
                     {doc.fields ? orDash(doc.fields.total.value) : orDash(null)}
                   </td>
-                  <td className={styles.flagsSummaryCell}>
-                    {doc.status === "Failed" && doc.error ? (
-                      <span className={styles.flagsSummary} title={doc.error}>
-                        {doc.error}
+                  <td className={styles.flagsCell}>
+                    {doc.flags.length > 0 && (
+                      <span
+                        className={styles.flagsBadge}
+                        title={`${doc.flags.length} ${doc.flags.length === 1 ? "flag" : "flags"}`}
+                      >
+                        {doc.flags.length}
                       </span>
-                    ) : doc.flags.length > 0 ? (
-                      <span className={styles.flagsBadge}>
-                        {doc.flags.length} {doc.flags.length === 1 ? "flag" : "flags"}
-                      </span>
-                    ) : (
-                      <span className={styles.muted}>—</span>
                     )}
-                  </td>
-                  <td>
-                    {doc.status === "Failed" ? (
-                      <button type="button" className={styles.retryButton} onClick={() => onRetry(doc.id)}>
-                        Retry
+                    {needsAction && (
+                      <button
+                        type="button"
+                        className={styles.flagActionButton}
+                        aria-label={
+                          doc.status === "Failed"
+                            ? "Expand to retry this Document"
+                            : "Expand to review flagged Fields"
+                        }
+                        aria-expanded={isExpanded}
+                        aria-controls={panelId}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggleExpanded(doc.id);
+                        }}
+                      >
+                        <span aria-hidden="true">{doc.status === "Failed" ? "↻" : "✓"}</span>
                       </button>
-                    ) : (
-                      <span className={styles.muted}>—</span>
                     )}
                   </td>
                 </tr>
@@ -349,13 +379,36 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
                           </>
                         )}
 
+                        {doc.status === "Failed" && (
+                          <div className={styles.expandSection}>
+                            <h3 className={styles.expandHeading}>Error</h3>
+                            {doc.error && <p className={styles.errorMessage}>{doc.error}</p>}
+                            <button
+                              type="button"
+                              className={styles.retryButton}
+                              onClick={() => onRetry(doc.id)}
+                            >
+                              Retry
+                            </button>
+                          </div>
+                        )}
+
                         {doc.flags.length > 0 && (
                           <div className={styles.expandSection}>
                             <h3 className={styles.expandHeading}>Flags</h3>
                             <ul className={styles.flags}>
                               {doc.flags.map((flag, index) => (
                                 <li key={index} className={styles.flag}>
-                                  {describeFlag(flag)}
+                                  <span>{describeFlag(flag)}</span>
+                                  {isAcceptable(flag) && TOP_LEVEL_FIELD_PATHS.includes(flag.field) && (
+                                    <button
+                                      type="button"
+                                      className={styles.acceptButton}
+                                      onClick={() => onAcceptField(doc.id, flag.field)}
+                                    >
+                                      Accept
+                                    </button>
+                                  )}
                                 </li>
                               ))}
                             </ul>
