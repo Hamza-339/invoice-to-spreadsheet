@@ -30,6 +30,15 @@ Any API route that calls an external model (Haiku vision, etc.) must set `export
 
 When a diff contradicts a claim in an ADR or this file, update that doc in the same PR. A stale ADR is a worse reference than no ADR.
 
+Watch for a hyphenated compound (e.g. "plain-English") split across a hard-wrapped line in a
+`.md` file — the line break renders as a space, turning it into "plain- English" on the page.
+
+## Lessons from live-model testing go in one place
+
+When testing against the real model (not a mocked/fake client) uncovers a gap no mocked test
+caught, add an entry to `docs/model-behavior-lessons.md` in the same PR, not just the commit
+message — a commit message isn't found again without digging back through git history.
+
 ## Validate fetched payloads, not just status
 
 A 2xx response can still carry an empty or wrong body (a stale cache entry, a proxy or browser extension that strips the payload, a truncated transfer). Before forwarding fetched bytes to another endpoint or parser, check the content itself (e.g. a magic-byte header), not just `response.ok`.
