@@ -162,7 +162,7 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
             const isFlagged = (fieldPath: string) => flagsFor(fieldPath).length > 0;
             const canAccept = (fieldPath: string) => flagsFor(fieldPath).some(isAcceptable);
             // A Failed Document has no Fields to show, but still needs to be expandable so its
-            // error and Retry button (moved out of the removed Actions column) are reachable.
+            // failure message and Retry button (moved out of the removed Actions column) are reachable.
             const isExpandable = doc.fields !== null || doc.status === "Failed";
             const isExpanded = isExpandable && expandedIds.has(doc.id);
             const lineItemCount = doc.fields?.lineItems.length ?? 0;
@@ -381,7 +381,7 @@ export function BatchTable({ batch, onEditField, onAcceptField, onRetry }: Batch
 
                         {doc.status === "Failed" && (
                           <div className={styles.expandSection}>
-                            <h3 className={styles.expandHeading}>Error</h3>
+                            <h3 className={styles.expandHeading}>Failed</h3>
                             {doc.error && <p className={styles.errorMessage}>{doc.error}</p>}
                             <button
                               type="button"
