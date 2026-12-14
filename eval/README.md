@@ -4,6 +4,8 @@ Runs the real extraction pipeline (`extractDocument` + the real Haiku `ModelClie
 code `/api/extract` uses) against the labelled Eval Documents in `documents/`, and reports
 field accuracy, mismatch detection, and flag rate. See the **Eval** entry in the root
 `GLOSSARY.md` for what this is and how it differs from the demo "Try with sample invoices" set.
+See [`../docs/model-behavior-lessons.md`](../docs/model-behavior-lessons.md) for gaps this kind
+of real-model testing has previously caught that a mocked test missed.
 
 ## Running it
 

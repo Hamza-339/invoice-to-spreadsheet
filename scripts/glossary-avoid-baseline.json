@@ -4,6 +4,7 @@
   "CLAUDE.md::file::See `docs/agents/browser-testing.md` for driving this app's file input from a live browser session.",
   "CLAUDE.md::session::See `docs/agents/browser-testing.md` for driving this app's file input from a live browser session.",
   "CODING_STANDARDS.md::file::When a diff contradicts a claim in an ADR or this file, update that doc in the same PR. A stale ADR is a worse reference than no ADR.",
+  "CODING_STANDARDS.md::file::`.md` file — the line break renders as a space, turning it into \"plain- English\" on the page.",
   "CODING_STANDARDS.md::parsing::Any normalization `reconcile.ts` applies to a raw Field (e.g. discount's sign - the model sometimes reports it as a negative number, normalized to a positive deduction) must not be silently skipped by another consumer re-parsing that same Field. Before adding a second parser over a raw Field, check `reconcile.ts` for an existing normalization and reuse or match it.",
   "README.md::file::5. Download the reviewed batch as a CSV or XLSX file.",
   "README.md::file::Create a `.env` file in the project root with your own Anthropic API key, so the app can",

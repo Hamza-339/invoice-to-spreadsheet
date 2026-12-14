@@ -71,7 +71,9 @@ were run through the real Claude Haiku model instead of a stand-in:
   before trusting the data.
 
 The project's [accuracy numbers](#accuracy) below come from running the same real model against
-a larger labelled set, specifically to catch this class of problem before it reaches a user.
+a larger labelled set, specifically to catch this class of problem before it reaches a user. See
+[`docs/model-behavior-lessons.md`](docs/model-behavior-lessons.md) for the full write-up of each
+of these, with links to where each was fixed.
 
 ## Accuracy
 
