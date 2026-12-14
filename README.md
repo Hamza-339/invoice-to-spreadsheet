@@ -23,8 +23,8 @@ handful of built-in sample documents without uploading anything of your own.
    line items, subtotal, tax, total, and so on.
 3. Plain code — not the model — checks that the numbers actually add up.
 4. Anything that doesn't check out — a missing field, a number that doesn't parse, totals that
-   don't reconcile, or a document that couldn't be read at all — gets flagged with a plain-
-   English reason, so it's easy to find and fix.
+   don't reconcile, or a document that couldn't be read at all — gets flagged with a
+   plain-English reason, so it's easy to find and fix.
 5. Download the reviewed batch as a CSV or XLSX file.
 
 ## Key design decisions
